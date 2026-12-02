@@ -1,3 +1,4 @@
+import { TableContext } from './MyTable'
 import { SortableElement } from 'react-sortable-hoc'
 import { Form, Input, InputNumber, Select, Checkbox, TreeSelect } from 'antd'
 import { useRef, useState, useEffect, useContext, createContext } from 'react'
@@ -9,6 +10,7 @@ const SortableItem = SortableElement((props) => <tr {...props} />)
 export const EditableRow = ({ index, record, columns, draggable, ...props }) => {
 
     const [form] = Form.useForm()
+    const { rowKey = 'id', tableFormRef } = useContext(TableContext)
 
     useEffect(() => {
         if (record) {
@@ -20,7 +22,15 @@ export const EditableRow = ({ index, record, columns, draggable, ...props }) => 
             })
             form.setFieldsValue({ ...record, ...extra })
         }
-    }, [record, columns, form])
+        const key = record?.[rowKey]
+        if (key !== undefined && tableFormRef) {
+            if (!(tableFormRef.current instanceof Map)) {
+                tableFormRef.current = new Map()
+            }
+            tableFormRef.current.set(key, form)
+            return () => tableFormRef.current?.delete(key)
+        }
+    }, [form, columns, record, rowKey, tableFormRef])
 
     return (
         <Form form={form} component={false} onValuesChange={(changedValue, allValue) => props?.onValuesChange?.({ changedValue, allValue, form })}>
@@ -61,7 +71,7 @@ export const EditableCell = ({ mode, title, record, rowKey, editMode, editable, 
 
     const save = async () => {
         try {
-            const values = await form.validateFields()
+            const values = await form.validateFields([dataIndex])
             if (mode) {
                 values[dataIndex] = values[dataIndex]?.join(',')
             }

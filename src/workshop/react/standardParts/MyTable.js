@@ -5,7 +5,7 @@ import { useRef, useMemo, useEffect, useCallback, createContext } from 'react'
 
 export const TableContext = createContext(null)
 
-export const MyTable = ({ size, query, total, search, options, autoScroll, onChange, editingKey, setSearch, pagination, editRender = {}, renderAction, rowClassName, customSave, setDataSource, lineFormChange, columns = [], rowSelection, rowKey = 'id', editMode = 'cellEdit', loading = false, dataSource = [], draggable = false, scroll = { x: 'max-content' }, isLocalPaging = false, ...restProps }) => {
+export const MyTable = ({ size, query, total, search, options, autoScroll, onChange, editingKey, setSearch, pagination, tableFormRef, editRender = {}, renderAction, rowClassName, customSave, setDataSource, lineFormChange, columns = [], rowSelection, rowKey = 'id', editMode = 'cellEdit', loading = false, dataSource = [], draggable = false, scroll = { x: 'max-content' }, isLocalPaging = false, ...restProps }) => {
 
     const tableRef = useRef(null)
     const hasScrolledRef = useRef(false)
@@ -128,7 +128,7 @@ export const MyTable = ({ size, query, total, search, options, autoScroll, onCha
 
     return (
         <div ref={tableRef}>
-            <TableContext.Provider value={{ customSave, setDataSource, dataSourceRef }}>
+            <TableContext.Provider value={{ rowKey, customSave, tableFormRef, setDataSource, dataSourceRef }}>
                 <Table
                     {...restProps}
                     rowKey={rowKey}
