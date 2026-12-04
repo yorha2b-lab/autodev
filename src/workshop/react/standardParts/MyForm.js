@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 import { MyBaseForm } from './MyBaseForm'
 import { flattenFormItems } from '../utils/utils'
 import { Row, Col, Form, Button, Collapse } from 'antd'
-import { useEffect, useContext, createContext } from 'react'
+import { useRef, useEffect, useContext, createContext } from 'react'
 
 const FormContext = createContext({})
 
@@ -95,11 +95,15 @@ const FormRenderer = ({ form, options, formItems }) => {
 
 export const MyForm = ({ record, formItems = [], externalForm, labelCol, wrapperCol, tableProps, onValuesChange, layout = 'horizontal', options = {}, renderAction = {} }) => {
 
+    const initedKeyRef = useRef(null)
     const [internalForm] = Form.useForm()
     const form = externalForm || internalForm
 
     useEffect(() => {
         if (record && Object.keys(record).length > 0) {
+            const currentKey = record.id ?? record.key ?? '__INITED__'
+            if (initedKeyRef.current === currentKey) return
+            initedKeyRef.current = currentKey
             const itemMap = new Map(flattenFormItems(formItems).map(i => [i.name, i]))
             const initialData = {}
             Object.entries(record).forEach(([key, value]) => {
