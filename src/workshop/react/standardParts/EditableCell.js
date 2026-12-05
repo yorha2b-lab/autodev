@@ -33,7 +33,7 @@ export const EditableRow = ({ index, record, columns, draggable, ...props }) => 
     }, [form, columns, record, rowKey, tableFormRef])
 
     return (
-        <Form form={form} component={false} onValuesChange={(changedValue, allValue) => props?.onValuesChange?.({ changedValue, allValue, form })}>
+        <Form form={form} component={false} onValuesChange={(changedValue, allValue) => props?.onValuesChange?.({ changedValue, allValue, record, form })}>
             <EditableContext.Provider value={form}>
                 {draggable ? <SortableItem index={index} {...props} /> : <tr {...props} />}
             </EditableContext.Provider>
@@ -75,7 +75,7 @@ export const EditableCell = ({ mode, title, record, rowKey, editMode, editable, 
             if (mode) {
                 values[dataIndex] = values[dataIndex]?.join(',')
             }
-            if (!defaultEdit) {
+            if (!defaultEdit && editMode === 'cellEdit') {
                 toggleEdit()
             }
             handleSave({ ...record, ...values })
