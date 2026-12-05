@@ -117,7 +117,7 @@ export const MyForm = ({ record, formItems = [], externalForm, labelCol, wrapper
                         initialData[key] = dayjs(value)
                     }
                 } else if ((config?.type === 'select' && config.mode) || config?.type === 'checkbox') {
-                    initialData[key] = Array.isArray(value) ? value : value?.split(config.separator ?? ',')
+                    initialData[key] = Array.isArray(value) ? value : value?.toString()?.split(config.separator ?? ',')?.filter(Boolean)
                 } else {
                     initialData[key] = value
                 }
