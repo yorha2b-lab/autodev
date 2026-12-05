@@ -125,17 +125,25 @@ const terminalCollapse = async (duration = 1500, dialog, result) => {
             return
         }
         let line = ''
-        while (line.length < width) {
+        let visibleLen = 0
+        const stripAnsi = str => str.replace(/\x1b\[[0-9;]*m/g, '')
+        while (visibleLen < width) {
             if (Math.random() > 0.8) {
                 const frag = coreFragments[Math.floor(Math.random() * coreFragments.length)]
+                const textLen = stripAnsi(frag).length + 1 // 兼容 isLegendary 里已经包过 chalk.yellow 的彩蛋片段
+                if (visibleLen > 0 && visibleLen + textLen > width) break
                 line += chalk.white.bold(frag) + ' '
+                visibleLen += textLen
             } else {
                 const hex = Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase()
+                const textLen = hex.length + 1 // 固定就是 3 个可见宽度
+                if (visibleLen > 0 && visibleLen + textLen > width) break
                 const color = (isLegendary && Math.random() > 0.95) ? chalk.yellow : (Math.random() > 0.5 ? chalk.cyan : chalk.cyan.dim)
                 line += color(hex) + ' '
+                visibleLen += textLen
             }
         }
-        process.stdout.write(line.substring(0, width * 10) + '\n')
+        process.stdout.write(line + '\n')
     }, 40)
 }
 
