@@ -61,9 +61,10 @@ const bootSequence = async (version, local) => {
         chalk.gray('--------------------------------------------------')
     ]
 
-    for (const line of lines) {
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
         console.log(line)
-        await sleep(line.includes('Bunker') ? 300 : 80)
+        await sleep(i === 0 ? 300 : 80)
     }
 }
 
