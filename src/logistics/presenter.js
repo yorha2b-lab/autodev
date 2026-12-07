@@ -12,7 +12,7 @@ const yorha = () => {
             return spinner
         },
         fail(spinner, text) {
-            spinner.fail(chalk.red(`${name} ${text}`))
+            spinner ? spinner.fail(chalk.red(`${name} ${text}`)) : console.log(chalk.red(`${name} ${text}`))
         },
         report(text, color = 'yellow') {
             console.log(chalk[color](`${name} ${text}`))
