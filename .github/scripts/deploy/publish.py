@@ -96,7 +96,7 @@ We present a **{n_days}-day longitudinal multi-disciplinary investigation** (`{s
 | **Temporal Spread** | Shannon Entropy ($H$) / Gini | `{ent} bits` / `{gini}` | Sustained multi-month distribution |
 | **Workweek Rhythm** | Weekday/Weekend Lift (MW-U) | `{wk_ratio:.2f}×` ($p={mw_p}$) | Developer work-hour cadence |
 | **Forensic Integrity** | Benford $\\chi^2$ / MAD | `{b_chi2}` ($p={b_p}$) / `{b_mad}` | Natural organic conformity |
-| **Channel Coupling** | Web ↔ Terminal Spearman | `$\\rho={sp_rho}$` ($p={sp_p}$) | CLI/npm headless consumption |
+| **Channel Coupling** | Web ↔ Terminal Spearman | $\\rho={sp_rho}$ ($p={sp_p}$) | CLI/npm headless consumption |
 | **Milestone Oracle** | Block-Bootstrap P50 ETA | `{eta_10k}` | 1,000-path 7-day block bootstrap |
 | **Temple Density** | Modules / GitHub Stars | `{vip_ratio:.1f}` temples/★ | Unprecedented over-engineering index |
 
@@ -210,6 +210,7 @@ Even under zero active promotion, `yorha2b-lab/autodev` exhibits a stationary, w
   year    = {{2026}},
   note    = {{Repository: https://github.com/yorha2b-lab/autodev}}
 }}
+```
 📡 Physical Seal Timestamp: {cst_now} CST | Glory to Mankind.
 '''
 
