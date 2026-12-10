@@ -1,6 +1,8 @@
+import dayjs from 'dayjs'
+import { Form } from 'antd'
+import { formNode } from './index'
 import { TableContext } from './MyTable'
 import { SortableElement } from 'react-sortable-hoc'
-import { Form, Input, InputNumber, Select, Checkbox, TreeSelect } from 'antd'
 import { useRef, useState, useEffect, useContext, createContext } from 'react'
 
 const EditableContext = createContext(null)
@@ -18,6 +20,12 @@ export const EditableRow = ({ index, record, columns, draggable, ...props }) => 
             columns.forEach(col => {
                 if (col.dataIndex in record && col.mode) {
                     extra[col.dataIndex] = record[col.dataIndex]?.toString()?.split(',') || []
+                }
+                if (col.dataIndex in record && col.editType?.includes('date')) {
+                    const val = record[col.dataIndex]
+                    extra[col.dataIndex] = val
+                        ? (Array.isArray(val) ? val.map(v => dayjs(v)) : dayjs(val))
+                        : null
                 }
             })
             form.setFieldsValue({ ...record, ...extra })
@@ -41,12 +49,15 @@ export const EditableRow = ({ index, record, columns, draggable, ...props }) => 
     )
 }
 
-export const EditableCell = ({ mode, title, record, rowKey, editMode, editable, disabled, children, dataIndex, editingKey, dependencies, placeholder, handleSave, defaultEdit, editRender, rules = [], options = [], editType = 'text', ...restProps }) => {
+export const EditableCell = ({ mode, title, record, rowKey, editMode, editable, disabled, children, dataIndex, editingKey, dependencies, placeholder, handleSave, defaultEdit, editRender, rules = [], options = [], editType = 'text', colProps = {}, uploadProps = {}, ...restProps }) => {
+
+    const isCheck = editType === 'checkbox'
+    const isDate = editType?.includes('date')
+    const editingKeyRef = useRef(editingKey)
+    const isEnterSave = ['text', 'number', 'password'].includes(editType)
 
     const inputRef = useRef(null)
-    const editingKeyRef = useRef(editingKey)
     const form = useContext(EditableContext)
-
     const [editing, setEditing] = useState(false)
 
     useEffect(() => {
@@ -66,14 +77,23 @@ export const EditableCell = ({ mode, title, record, rowKey, editMode, editable, 
 
     const toggleEdit = () => {
         setEditing(prev => !prev)
-        form.setFieldsValue({ [dataIndex]: mode ? record[dataIndex]?.toString()?.split(',') || [] : record[dataIndex] })
+        let val = record[dataIndex]
+        if (mode) {
+            val = val ? val.toString().split(',') : []
+        } else if (isDate && val) {
+            val = Array.isArray(val) ? val.map(v => dayjs(v)) : dayjs(val)
+        }
+        form.setFieldsValue({ [dataIndex]: val })
     }
 
     const save = async () => {
         try {
             const values = await form.validateFields([dataIndex])
-            if (mode) {
-                values[dataIndex] = values[dataIndex]?.join(',')
+            if (mode && Array.isArray(values[dataIndex])) {
+                values[dataIndex] = values[dataIndex].join(',')
+            }
+            if (editType?.includes('date') && values[dataIndex]) {
+                values[dataIndex] = Array.isArray(values[dataIndex]) ? values[dataIndex].map(v => v.valueOf()) : values[dataIndex].valueOf()
             }
             if (!defaultEdit && editMode === 'cellEdit') {
                 toggleEdit()
@@ -84,56 +104,60 @@ export const EditableCell = ({ mode, title, record, rowKey, editMode, editable, 
         }
     }
 
-    let inputNode
+    const formProps = { rules, dependencies, name: dataIndex, style: { margin: 0 } }
+    const commonProps = { disabled, onBlur: save, placeholder: placeholder ?? title }
 
-    const formProps = {
-        rules,
-        dependencies,
+    const itemConfig = {
+        mode,
+        options,
+        uploadProps,
         name: dataIndex,
-        style: { margin: 0 },
-    }
-
-    const commonProps = {
-        onBlur: save,
-        disabled: disabled,
+        readOnly: disabled,
         placeholder: placeholder ?? title,
+        type: editType === 'text' ? 'default' : editType,
+        props: {
+            ...colProps,
+            ...(isCheck ? {} : { ref: inputRef }),
+            ...(isEnterSave ? { onPressEnter: save } : {}),
+            ...(isDate
+                ? { onOpenChange: open => !open && save() }
+                : isCheck
+                    ? (options.length === 1 ? { onChange: save } : {})
+                    : { onBlur: save }),
+        },
     }
 
-    switch (editType) {
-        case 'number':
-            inputNode = <InputNumber ref={inputRef} onPressEnter={save} {...commonProps} />
-            break
-        case 'select':
-            inputNode = <Select ref={inputRef} mode={mode} options={options} {...commonProps} />
-            break;
-        case 'treeSelect':
-            inputNode = <TreeSelect ref={inputRef} treeData={options} {...commonProps} />
-            break;
-        case 'custom':
-            inputNode = editRender({ form, record, save, dataIndex, disabled, toggleEdit, commonProps })
-            break
-        case 'checkbox':
-            inputNode = (
+    const renderInput = () => {
+        if (editType === 'custom') {
+            return (
+                <Form.Item style={formProps.style}>
+                    {editRender({ form, record, save, dataIndex, disabled, toggleEdit, commonProps })}
+                </Form.Item>
+            )
+        }
+
+        const node = formNode({ item: itemConfig, form })
+
+        if (isCheck) {
+            return (
                 <div tabIndex={-1} onBlur={e => {
                     if (!e.currentTarget.contains(e.relatedTarget)) {
                         save()
                     }
                 }}>
-                    <Form.Item {...formProps}>
-                        <Checkbox.Group ref={inputRef} options={options} disabled={disabled} {...(options.length === 1 ? { onChange: save } : {})} />
-                    </Form.Item>
+                    <Form.Item {...formProps}>{node}</Form.Item>
                 </div>
             )
-            break;
-        default:
-            inputNode = <Input ref={inputRef} onPressEnter={save} {...commonProps} />
+        }
+
+        return <Form.Item {...formProps}>{node}</Form.Item>
     }
 
     return (
         <td {...restProps}>
             {editable ? (
                 editing || defaultEdit || record[rowKey] === editingKey ?
-                    <Form.Item {...(['custom', 'checkbox'].includes(editType) ? { style: formProps.style } : formProps)}>{inputNode}</Form.Item> :
+                    renderInput() :
                     <div {...(editMode === 'cellEdit' ? { onClick: toggleEdit, className: 'editable-cell-value-wrap' } : {})} style={{ paddingRight: 24, minHeight: 32, cursor: 'pointer' }}>{children}</div>
             ) : (children)}
         </td>
