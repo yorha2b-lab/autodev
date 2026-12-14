@@ -78,9 +78,9 @@ module.exports = ({ yorha, dialog, logistics, headquarters }) => {
                         const resInfo = await council?.resurrection?.(moduleName)
                         const sniperData = resInfo?.sniperData
                         if (sniperData && Object.keys(sniperData).length > 0 && !sniperRegistry.has(moduleName)) {
-                            sniperRegistry.add(moduleName)
                             pod153.report(dialog.pod153.capturedRuntimeSignal(moduleName))
                             await headquarters.reconciler({ fileName: moduleName, data: [sniperData] })
+                            sniperRegistry.add(moduleName)
                         }
                     } finally {
                         resurrectingSet.delete(moduleName)
