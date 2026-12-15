@@ -8,7 +8,7 @@ const { total, search, columns, loading, dataSource, setLoading, setSearch, setD
         api: async params => await {{{this.uri}}},
         formatResponse: response => {
             return {
-                data: response?.data?.datas ?? [],
+                data: cleanData(response?.data?.datas) ?? [],
                 total: response?.data?.total ?? 0,
             }
         },

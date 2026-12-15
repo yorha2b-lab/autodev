@@ -1,6 +1,18 @@
 import dayjs from 'dayjs'
 import { request } from './request'
 
+const EMPTY_VALUES = new Set(['', null, undefined, 'NONE'])
+
+export const cleanData = data => {
+    if (Array.isArray(data)) return data.map(cleanData)
+    if (data && typeof data === 'object') {
+        return Object.fromEntries(
+            Object.entries(data).map(([k, v]) => [k, cleanData(v)])
+        )
+    }
+    return EMPTY_VALUES.has(data) ? undefined : data
+}
+
 export const parseExcel = async file => {
     /* const arrayBuffer = await file.arrayBuffer()
     const XLSX = require('xlsx')
