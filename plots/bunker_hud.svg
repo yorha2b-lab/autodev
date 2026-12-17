@@ -28,15 +28,15 @@
     POD 042 // SOVEREIGN BUNKER HUD [V9.0]
   </text>
   <text x="856" y="31" text-anchor="end" fill="#8ecae6" font-family="Consolas, Monaco, monospace" font-size="10.5">
-    AGPL-3.0 ACTIVE  |  SYNC: 2026-12-15  |  16 TEMPLES ONLINE
+    AGPL-3.0 ACTIVE  |  SYNC: 2026-12-16  |  16 TEMPLES ONLINE
   </text>
   <line x1="20" y1="44" x2="860" y2="44" stroke="#1b3a4b" stroke-width="1"/>
 
   <!-- KPI 卡片 1: 累计克隆 -->
   <rect x="20" y="56" width="166" height="88" rx="4" fill="#08101d" stroke="#1b3a4b" stroke-width="1"/>
   <text x="32" y="75" fill="#8ecae6" font-family="Consolas, Monaco, monospace" font-size="10">TOTAL CLONES</text>
-  <text x="32" y="109" fill="#39ff14" font-family="Consolas, Monaco, monospace" font-size="26" font-weight="bold">9,221</text>
-  <text x="32" y="131" fill="#ffbe0b" font-family="Consolas, Monaco, monospace" font-size="10">10K TARGET: 92.2%</text>
+  <text x="32" y="109" fill="#39ff14" font-family="Consolas, Monaco, monospace" font-size="26" font-weight="bold">9,240</text>
+  <text x="32" y="131" fill="#ffbe0b" font-family="Consolas, Monaco, monospace" font-size="10">10K TARGET: 92.4%</text>
 
   <!-- KPI 卡片 2: 社群声望 -->
   <rect x="198" y="56" width="166" height="88" rx="4" fill="#08101d" stroke="#1b3a4b" stroke-width="1"/>
@@ -49,19 +49,19 @@
   <text x="388" y="75" fill="#8ecae6" font-family="Consolas, Monaco, monospace" font-size="10">COSMIC TELEMETRY</text>
   <text x="388" y="99" fill="#00f5d4" font-family="Consolas, Monaco, monospace" font-size="13" font-weight="bold">LAW: LOG-NORMAL</text>
   <text x="388" y="117" fill="#ff4d6d" font-family="Consolas, Monaco, monospace" font-size="10.5">APEX: 859 (06-23)</text>
-  <text x="388" y="133" fill="#adb5bd" font-family="Consolas, Monaco, monospace" font-size="10">TODAY: 20 CLONES</text>
+  <text x="388" y="133" fill="#adb5bd" font-family="Consolas, Monaco, monospace" font-size="10">TODAY: 19 CLONES</text>
 
   <!-- 破万进度条 + DNA 基因组 -->
   <text x="24" y="167" fill="#00f5d4" font-family="Consolas, Monaco, monospace" font-size="10" font-weight="bold">
-    10,000 CLONE SINGULARITY PROGRESS (9,221 / 10,000)
+    10,000 CLONE SINGULARITY PROGRESS (9,240 / 10,000)
   </text>
   <text x="540" y="167" text-anchor="end" fill="#39ff14" font-family="Consolas, Monaco, monospace" font-size="10">
-    779 LEFT
+    760 LEFT
   </text>
   <rect x="24" y="175" width="516" height="12" rx="3" fill="#0d1b2a" stroke="#1b3a4b" stroke-width="1"/>
-  <rect x="24" y="175" width="475.8" height="12" rx="3" fill="url(#barGrad)"/>
+  <rect x="24" y="175" width="476.8" height="12" rx="3" fill="url(#barGrad)"/>
   <text x="24" y="209" fill="#8ecae6" font-family="Consolas, Monaco, monospace" font-size="10">
-    DNA: 5'-GACACCGGGAATGGGGGG...-3'  |  257 DAYS  |  AVG: 35.9/D
+    DNA: 5'-GACACCGGGAATGGGGGG...-3'  |  258 DAYS  |  AVG: 35.8/D
   </text>
 
   <!-- 右侧 30 天实时心跳折线 -->
@@ -73,9 +73,9 @@
     MAX 131 / MIN 3
   </text>
   <line x1="572" y1="196" x2="846" y2="196" stroke="#1b3a4b" stroke-dasharray="3,3" stroke-width="1"/>
-  <polygon points="572.0,196.0 572.0,188.5 581.4,183.1 590.9,159.6 600.3,96.3 609.8,94.0 619.2,168.2 628.7,149.5 638.1,140.9 647.6,182.3 657.0,181.5 666.5,176.0 675.9,172.1 685.4,191.7 694.8,192.4 704.3,191.7 713.7,185.4 723.2,191.7 732.6,174.5 742.1,182.3 751.5,192.4 761.0,182.3 770.4,154.9 779.9,190.9 789.3,192.4 798.8,179.2 808.2,194.0 817.7,181.5 827.1,172.9 836.6,187.0 846.0,180.7 846.0,196.0" fill="url(#sparkFill)"/>
-  <polyline points="572.0,188.5 581.4,183.1 590.9,159.6 600.3,96.3 609.8,94.0 619.2,168.2 628.7,149.5 638.1,140.9 647.6,182.3 657.0,181.5 666.5,176.0 675.9,172.1 685.4,191.7 694.8,192.4 704.3,191.7 713.7,185.4 723.2,191.7 732.6,174.5 742.1,182.3 751.5,192.4 761.0,182.3 770.4,154.9 779.9,190.9 789.3,192.4 798.8,179.2 808.2,194.0 817.7,181.5 827.1,172.9 836.6,187.0 846.0,180.7" fill="none" stroke="#39ff14" stroke-width="2" stroke-linejoin="round"/>
-  <circle cx="846.0" cy="180.7" r="4" fill="#00f5d4" stroke="#ffffff" stroke-width="1.2">
+  <polygon points="572.0,196.0 572.0,183.1 581.4,159.6 590.9,96.3 600.3,94.0 609.8,168.2 619.2,149.5 628.7,140.9 638.1,182.3 647.6,181.5 657.0,176.0 666.5,172.1 675.9,191.7 685.4,192.4 694.8,191.7 704.3,185.4 713.7,191.7 723.2,174.5 732.6,182.3 742.1,192.4 751.5,182.3 761.0,154.9 770.4,190.9 779.9,192.4 789.3,179.2 798.8,194.0 808.2,181.5 817.7,172.9 827.1,187.0 836.6,180.7 846.0,181.5 846.0,196.0" fill="url(#sparkFill)"/>
+  <polyline points="572.0,183.1 581.4,159.6 590.9,96.3 600.3,94.0 609.8,168.2 619.2,149.5 628.7,140.9 638.1,182.3 647.6,181.5 657.0,176.0 666.5,172.1 675.9,191.7 685.4,192.4 694.8,191.7 704.3,185.4 713.7,191.7 723.2,174.5 732.6,182.3 742.1,192.4 751.5,182.3 761.0,154.9 770.4,190.9 779.9,192.4 789.3,179.2 798.8,194.0 808.2,181.5 817.7,172.9 827.1,187.0 836.6,180.7 846.0,181.5" fill="none" stroke="#39ff14" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="846.0" cy="181.5" r="4" fill="#00f5d4" stroke="#ffffff" stroke-width="1.2">
     <animate attributeName="r" values="3.5;6;3.5" dur="1.8s" repeatCount="indefinite"/>
   </circle>
 </svg>
