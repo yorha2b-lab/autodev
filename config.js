@@ -1,15 +1,9 @@
 module.exports = {
 
-    // 自定义模板目录
-    // 如果为空，将使用内置模板
-    // 自定义模板需要在hbsdir目录创建自己的index.hbs和resource.hbs文件
-    hbsDir: '',
-
+    hbsDir: '',  // 自定义模板目录；如果为空，将使用内置模板；自定义模板需要在hbsdir目录创建自己的striker.loadout.hbs文件
     useDemo: true,
     needMock: false,
-    //默认拉取克隆数彩蛋
-    fetchClone: true,
-    // 是否开启自动联调对齐协议 (42153 拦截塔)
+    fetchClone: true, //默认拉取克隆数彩蛋
     enableAutoAlignment: false,
 
     textModel: 'qwen-turbo',
@@ -20,14 +14,10 @@ module.exports = {
     utilsDir: 'src/utils',
     componentsDir: 'src/components',
 
-    // 指向公司的 PRD 文档 地址
-    prdDoc: '',
-    // 指向公司的 Swagger JSON 地址
-    apiDoc: '',
-    //老项目url
-    remains: '',
-    // 代理目标
-    proxyTarget: '',
+    prdDoc: '', // 指向公司的 PRD 文档 地址
+    apiDoc: '', // 指向公司的 Swagger JSON 地址
+    remains: '', //线上链接或者本地路径
+    proxyTarget: '', // 代理目标
     responseSuccess: `response?.code === 200`,
 
 }

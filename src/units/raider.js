@@ -1,3 +1,59 @@
+const fs = require('fs')
+const chalk = require('chalk')
+
+const getContext = () => require('../awakening').get()
+
+const extract = async ({ input, prompt = null, schema = null }) => {
+
+    const { llm, builder, logistics, briefings } = getContext()
+    const { replicate } = llm
+
+    if (schema) {
+        return await replicate({ filePath: input, prompt, schema })
+    }
+
+    const { forge } = builder
+    const { raider } = briefings
+    const { cleanCode, contextStringify } = logistics.formatter
+
+    const pageConfig = await replicate({ prompt: raider, filePath: input })
+
+    let { tabs = [] } = pageConfig || {}
+    let { formItems = [], processedColumns = [] } = forge({ pageConfig: pageConfig || {} })
+
+    tabs = tabs.filter(tab => tab?.key).map(tab => ({ ...tab, children: `<${tab.key.at(0).toUpperCase()}${tab.key.slice(1)}/>` }))
+    processedColumns = processedColumns.map(col => {
+        const nextCol = { ...col }
+        delete nextCol.type
+        return nextCol
+    })
+
+    const optionDict = pageConfig?.optionDict ?? {}
+    const result = Object.fromEntries(Object.entries({ tabs, formItems, processedColumns }).filter(([, value]) => value?.length > 0))
+    const mainConfigStr = Object.keys(result).length > 0 ? cleanCode(contextStringify({ context: result })) : ''
+
+    let optionsCodeStr = ''
+    Object.keys(optionDict).forEach(key => {
+        const optionsArray = optionDict[key] ?? []
+        const arrayItemsStr = optionsArray.map(opt => {
+            const valStr = (typeof opt.value === 'number' || typeof opt.value === 'boolean') ? opt.value : JSON.stringify(opt.value)
+            return `    { label: ${JSON.stringify(opt.label)}, value: ${valStr} }`
+        }).join(',\n')
+        optionsCodeStr += `\nexport const ${key} = [\n${arrayItemsStr}\n]\n`
+    })
+
+    return {
+        tabs,
+        formItems,
+        optionDict,
+        pageConfig,
+        mainConfigStr,
+        optionsCodeStr,
+        processedColumns,
+        finalResult: `${mainConfigStr}\n${optionsCodeStr}`,
+    }
+}
+
 module.exports = {
     meta: {
         name: 'raider',
@@ -16,49 +72,18 @@ module.exports = {
             - 页面结构明显不完整
         `
     },
+    extract,
     execute: async ({ input }) => {
-
-        const fs = require('fs')
-        const chalk = require('chalk')
-        const { llm, yorha, dialog, builder, logistics, briefings } = require('../awakening').get()
-
+        const { yorha, dialog } = getContext()
         const { pod042 } = yorha
-        const { replicate } = llm
-        const { raider } = briefings
-        const { formatPageconfig } = builder
-        const { cleanCode, contextStringify } = logistics.formatter
-
         const startTime = Date.now()
-
         const spinner = pod042.start(dialog.pod042.visualPartCaptured)
 
         try {
             pod042.update(spinner, dialog.pod042.extractingUiMetadata)
-
-            const pageConfig = await replicate({ prompt: raider, filePath: input })
-
-            let { tabs = [] } = pageConfig
-            tabs = tabs.map(tab => ({ ...tab, children: `<${tab.key.at(0).toUpperCase()}${tab.key.slice(1)}/>` }))
-
-            let { formItems, processedColumns } = formatPageconfig({ pageConfig })
-            processedColumns = processedColumns.map(col => {
-                delete col.type
-                return col
-            })
-
-            const result = Object.fromEntries(Object.entries({ tabs, formItems, processedColumns }).filter(([key, value]) => value?.length > 0))
-
-            let mainConfigStr = cleanCode(contextStringify({ context: result }))
-
-            let optionsCodeStr = ''
-            Object.keys(pageConfig.optionDict ?? {}).forEach(key => {
-                const optionsArray = pageConfig.optionDict?.[key] ?? []
-                const arrayItemsStr = optionsArray.map(opt => `    { label: '${opt.label}', value: '${opt.value}' }`).join(',\n')
-                optionsCodeStr += `\nexport const ${key} = [\n${arrayItemsStr}\n]\n`
-            })
-
-            const finalResult = `${mainConfigStr}\n${optionsCodeStr}`
+            const { finalResult } = await extract({ input })
             const endTime = Date.now()
+
             spinner.stop()
             console.log(chalk.magenta(`\n┌────────────────── [ YoRHa Construction Output ] ─────────────────┐`))
             console.log(chalk.magenta(`│ Source: ${input}`))
@@ -73,7 +98,6 @@ module.exports = {
             } catch (e) {
                 // 忽略文件锁定，静默放行
             }
-
         } catch (error) {
             pod042.fail(spinner, dialog.pod042.partialConstructionAborted(error))
         }

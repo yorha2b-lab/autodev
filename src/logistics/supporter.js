@@ -1,7 +1,10 @@
 const fs = require('fs')
 const path = require('path')
 const http = require('http')
+const sharp = require('sharp')
 const { execSync } = require('child_process')
+
+const GARBAGE_NAME_RE = /^(image|img|screen|capture|pic|temp|test|新建|未命名|[\d_-]+$)/i
 
 const isHttpURL = str => {
     try {
@@ -49,6 +52,12 @@ const killZombiePort = port => {
 const getJsonFingerprint = obj => {
     if (!obj || typeof obj !== 'object') return ''
     return Object.keys(Array.isArray(obj) ? (obj[0] || {}) : obj).sort().join(',')
+}
+
+const toSafeId = (raw, fallback) => {
+    const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_]/g, '')
+    if (!cleaned || /^[0-9]/.test(cleaned)) return fallback
+    return cleaned.charAt(0).toLowerCase() + cleaned.slice(1)
 }
 
 const derivePageNameFromUrl = rawUrl => {
@@ -184,9 +193,58 @@ const launchPuppeteer = async (sessionDir, currentBrowser) => {
     return currentBrowser
 }
 
+const cropSlice = async ({ input, tmpDir, blockId, yStart, yEnd }) => {
+    const meta = await sharp(input).metadata()
+    const imgW = meta.width || 1280
+    const imgH = meta.height || 800
+
+    const s = Math.max(0, Math.min(0.97, Number(yStart) || 0))
+    const e = Math.max(s + 0.03, Math.min(1, Number(yEnd) || 1))
+    const pad = 0.03
+    const padS = Math.max(0, s - pad)
+    const padE = Math.min(1, e + pad)
+
+    const top = Math.floor(padS * imgH)
+    const height = Math.max(32, Math.min(imgH - top, Math.ceil((padE - padS) * imgH)))
+    const outPath = path.join(tmpDir, `${blockId}.jpg`)
+
+    await sharp(input)
+        .extract({ left: 0, top, width: imgW, height })
+        .jpeg({ quality: 88 })
+        .toFile(outPath)
+
+    return outPath
+}
+
+const designate = async ({ pagesDir, fileName, targetDir, similarity, englishTitle }) => {
+    const cleanTitle = englishTitle?.trim()
+    if (!cleanTitle || cleanTitle.toLowerCase() === fileName.toLowerCase()) {
+        return { fileName, targetDir }
+    }
+
+    let needRename = GARBAGE_NAME_RE.test(fileName)
+    if (!needRename && typeof similarity === 'function') {
+        const { rate } = await similarity({ fileName, english: cleanTitle })
+        needRename = rate < 0.3
+    }
+
+    if (!needRename) return { fileName, targetDir }
+
+    let finalName = cleanTitle
+    let finalDir = path.join(process.cwd(), pagesDir, finalName)
+    if (fs.existsSync(finalDir)) {
+        finalName = `${cleanTitle}_temp`
+        finalDir = path.join(process.cwd(), pagesDir, finalName)
+    }
+    return { fileName: finalName, targetDir: finalDir }
+}
+
 module.exports = {
+    toSafeId,
+    cropSlice,
     isHttpURL,
     getConfig,
+    designate,
     scanHtmlFiles,
     killZombiePort,
     launchPuppeteer,

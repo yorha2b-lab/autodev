@@ -1,0 +1,27 @@
+[
+    {
+        "kind": "tabs",
+        "component": "Tabs",
+        "useWhen": "页面顶部或区块内的多标签切换栏"
+    },
+    {
+        "kind": "descriptions",
+        "component": "MyDescription",
+        "useWhen": "成对展示的只读字段详情卡片（如基本信息、合同信息）"
+    },
+    {
+        "kind": "form",
+        "component": "MyForm",
+        "useWhen": "可编辑输入表单区（如新建/编辑字段区）"
+    },
+    {
+        "kind": "table",
+        "component": "MyTable",
+        "useWhen": "二维表格列表（如明细、附件清单）"
+    },
+    {
+        "kind": "alert",
+        "component": "Alert",
+        "useWhen": "横幅提示、规则说明、告警条"
+    }
+]

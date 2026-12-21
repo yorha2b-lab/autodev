@@ -27,6 +27,7 @@ module.exports = {
             logistics,
             headquarters,
             constitution,
+            machinist: recruiter(builderPath),
             units: recruiter(path.join(__dirname, '../units')),
             briefings: recruiter(path.join(__dirname, `../workshop/${template}/briefings`)),
         }

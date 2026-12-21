@@ -1,0 +1,125 @@
+{
+    "plan": {
+        "name": "weaver_plan",
+        "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "title",
+                "blocks"
+            ],
+            "properties": {
+                "title": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "chinese",
+                        "english"
+                    ],
+                    "properties": {
+                        "chinese": {
+                            "type": "string"
+                        },
+                        "english": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "blocks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "blockId",
+                            "title",
+                            "kind",
+                            "yStart",
+                            "yEnd"
+                        ],
+                        "properties": {
+                            "blockId": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "tabs",
+                                    "form",
+                                    "table",
+                                    "alert",
+                                    "descriptions"
+                                ]
+                            },
+                            "yStart": {
+                                "type": "number"
+                            },
+                            "yEnd": {
+                                "type": "number"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "descriptions": {
+        "name": "weaver_descriptions",
+        "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "fields"
+            ],
+            "properties": {
+                "fields": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "label",
+                            "name"
+                        ],
+                        "properties": {
+                            "label": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "alert": {
+        "name": "weaver_alert",
+        "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "message",
+                "alertType"
+            ],
+            "properties": {
+                "message": {
+                    "type": "string"
+                },
+                "alertType": {
+                    "type": "string",
+                    "enum": [
+                        "info",
+                        "success",
+                        "warning",
+                        "error"
+                    ]
+                }
+            }
+        }
+    }
+}
