@@ -1,0 +1,38 @@
+
+const { } = useContext(GlobalContext)
+
+const fetchingRef = useRef(false)
+const [obj, setObj] = useState({})
+const [modal, setModal] = useState({})
+const [modalTable, setModalTable] = useState({})
+
+const fetchData=async ()=>{
+    const response = await request('/api/BUNKER_API_ANCHOR_sniper')
+    setObj(response.data ?? {})
+}
+
+const modalSubmit = async params => {
+    if (fetchingRef.current) return
+    const requestMap={}
+    fetchingRef.current = true
+    const response = await requestMap[modal.type]?.()
+    fetchingRef.current = false
+    if({{{responseSuccess}}}){
+        setModal({ visible: false })
+        refresh()
+    }
+}
+
+useEffect(()=>{
+    fetchData()
+},[])
+
+return (
+    <Card {{#if hasTabs}}tabList={tabs} activeTabKey={activeKey} onTabChange={onTabChange}{{/if}}>
+        {modal.visible && <MyModalForm {...modal} submit={modalSubmit} setModal={setModal} />}
+        {modalTable.visible && <MyModalTable {...modalTable} setModal={setModalTable} />}
+        {{#each componentExports}}
+        <{{this}} obj={obj} />
+        {{/each}}
+    </Card>
+)

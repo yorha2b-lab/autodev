@@ -2,7 +2,7 @@ module.exports = ({ template, machinist, logistics, headquarters }) => {
 
     const { wrapCode, cleanCode, contextStringify } = logistics.formatter
     const { needMock, responseSuccess } = logistics.supporter.getConfig()
-    const { chassisTpl, loadoutTpl } = headquarters.designer({ template, logistics })
+    const { panelsTpl, chassisTpl, loadoutTpl } = headquarters.designer({ template, logistics })
 
     const forge = ({ pageConfig }) => {
         const codePresets = {
@@ -45,11 +45,11 @@ module.exports = ({ template, machinist, logistics, headquarters }) => {
         return { formItems, dictBlocks, processedColumns }
     }
 
-    const uplink = ({ bodyCode, resourceExports = [] }) => {
+    const uplink = ({ bodyCode, resourceExports = [], componentExports = [] }) => {
         const hooksLib = ['useTableQuery']
         const utilsLib = ['cleanData', 'timeRender', 'moneyRender', 'formatQuery']
         const reactLib = ['useRef', 'useMemo', 'useState', 'useEffect', 'useContext']
-        const componentsLib = ['MyTable', 'MyImage', 'MyModalForm', 'MySearchForm', 'MyForm', 'MyDescription']
+        const componentsLib = ['MyForm', 'MyTable', 'MyImage', 'MyModalForm', 'MySearchForm', 'MyModalTable', 'MyDescription']
         const antdLib = ['Tag', 'Card', 'Tabs', 'Form', 'Badge', 'Space', 'Modal', 'Alert', 'Image', 'Table', 'Input', 'Select', 'Button']
 
         const matchUsed = list => list.filter(name => new RegExp(`\\b${name}\\b`).test(bodyCode))
@@ -69,6 +69,7 @@ module.exports = ({ template, machinist, logistics, headquarters }) => {
             usedUtils.length && `import { ${usedUtils.join(', ')} } from '../../utils/utils'`,
             /\bGlobalContext\b/.test(bodyCode) && `import { GlobalContext } from '../../layouts'`,
             resourceExports.length > 0 && `import { ${resourceExports.join(', ')} } from './resource'`,
+            componentExports.length > 0 && `import { ${componentExports.join(', ')} } from './components'`,
         ].filter(Boolean).sort((a, b) => a.length - b.length).join('\n')
     }
 
@@ -76,7 +77,7 @@ module.exports = ({ template, machinist, logistics, headquarters }) => {
         Object.entries(machinist).filter(([m, _]) => m !== 'index')
             .map(([m, adapter]) => [
                 m,
-                adapter({ forge, needMock, wrapCode, loadoutTpl, responseSuccess, contextStringify })
+                adapter({ forge, needMock, wrapCode, panelsTpl, loadoutTpl, responseSuccess, contextStringify })
             ])
     )
 
@@ -93,11 +94,17 @@ module.exports = ({ template, machinist, logistics, headquarters }) => {
     }
 
     const chassis = ({ unit = 'striker', ...args }) => {
-        const { viewData, resourceExports = [] } = getAdapter(unit).buildChassis(args)
+        const { viewData, resourceExports = [], componentExports = [] } = getAdapter(unit).buildChassis(args)
         const bodyCode = chassisTpl(viewData)
-        const importsStr = uplink({ bodyCode, resourceExports })
+        const importsStr = uplink({ bodyCode, resourceExports, componentExports })
         return cleanCode(`${importsStr}\n\n${bodyCode}`)
     }
 
-    return { forge, chassis, loadout }
+    const components = ({ unit = 'weaver', ...args }) => {
+        const { bodyCode, resourceExports = [] } = getAdapter(unit).buildComponents(args)
+        const importsStr = uplink({ bodyCode, resourceExports })
+        return cleanCode(importsStr ? `${importsStr}\n\n${bodyCode}` : bodyCode)
+    }
+
+    return { forge, chassis, loadout, components }
 }

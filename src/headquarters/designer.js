@@ -5,6 +5,7 @@ module.exports = ({ template, logistics }) => {
     const Handlebars = require('handlebars')
 
     Handlebars.registerHelper('raw', opt => opt.fn())
+    Handlebars.registerHelper('eq', (a, b) => a === b)
     Handlebars.registerHelper('merge', (a, b) => ({ ...b, ...a }))
     Handlebars.registerHelper('stringify', (context, maxLength = 200) => context ? new Handlebars.SafeString(logistics.formatter.contextStringify({ context, maxLength })) : '[]')
 
@@ -21,6 +22,7 @@ module.exports = ({ template, logistics }) => {
     })
 
     return {
+        panelsTpl: Handlebars.compile(fs.readFileSync(path.join(tplDir, 'panels.hbs'), 'utf-8')),
         chassisTpl: Handlebars.compile(fs.readFileSync(path.join(tplDir, 'chassis.hbs'), 'utf-8')),
         loadoutTpl: Handlebars.compile(fs.readFileSync(path.join(tplDir, 'loadout.hbs'), 'utf-8')),
     }

@@ -75,7 +75,7 @@ const assault = async ({ input, fileName, targetDir, spinner = null }) => {
         } else {
             if (spinner) pod042.update(spinner, dialog.pod042.uploadVisualMetadata)
             pageConfig = await replicate({ prompt: striker, filePath: input, schema: require(`../workshop/${template}/protocols/striker.json`) })
-            const result = await designate({ pagesDir, similarity, fileName: finalName, targetDir: finalDir, englishTitle: pageConfig.title?.english })
+            const result = await designate({ pagesDir, similarity, fileName: finalName, targetDir: finalDir, englishTitle: pageConfig.title?.english?.replace(/\s+/g, '') || '' })
             finalName = result.fileName
             finalDir = result.targetDir?.trim()
             state.fileName = finalName

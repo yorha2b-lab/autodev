@@ -6,7 +6,7 @@ const getContext = () => require('../awakening').get()
 const fabricate = ({ fileName, targetDir, result }) => {
 
     const { builder } = getContext()
-    const { chassis, loadout } = builder
+    const { chassis, loadout, components } = builder
 
     let dirCreated = false
     if (!fs.existsSync(targetDir)) {
@@ -14,8 +14,9 @@ const fabricate = ({ fileName, targetDir, result }) => {
         dirCreated = true
     }
 
-    fs.writeFileSync(path.join(targetDir, 'resource.js'), loadout({ unit: 'weaver', result }))
     fs.writeFileSync(path.join(targetDir, 'index.js'), chassis({ unit: 'weaver', result }))
+    fs.writeFileSync(path.join(targetDir, 'resource.js'), loadout({ unit: 'weaver', result }))
+    fs.writeFileSync(path.join(targetDir, 'components.js'), components({ unit: 'weaver', result }))
 
     return { fileName, targetDir, dirCreated }
 }
@@ -75,7 +76,7 @@ const plan = async ({ input, fileName, targetDir, spinner = null }) => {
     const protocol = require(`../workshop/${template}/protocols/weaver.json`)
     const rawPlan = await replicate({ filePath: input, schema: protocol.plan, prompt: weaver.plan(manifest) })
 
-    const result = await designate({ fileName, pagesDir, targetDir, similarity, englishTitle: rawPlan?.title?.english })
+    const result = await designate({ fileName, pagesDir, targetDir, similarity, englishTitle: rawPlan?.title?.english?.replace(/\s+/g, '') || '' })
 
     const usedIds = new Set()
     const blocks = (rawPlan?.blocks || []).map((blk, idx) => {

@@ -1,0 +1,47 @@
+{{#each componentBlocks}}
+export const {{compName}} = ({ obj }) => {
+{{#unless fallback}}
+{{#if (eq kind 'form')}}
+    const [{{blockId}}Form] = Form.useForm()
+
+{{/if}}
+{{#if (eq kind 'tabs')}}
+    const [activeKey, setActiveKey] = useState({{varName}}[0]?.key)
+
+{{/if}}
+{{/unless}}
+
+    const fetchData = async () => {
+
+    }
+
+    useEffect(() => {
+        fetchData()
+    }, [obj])
+
+    return (
+        {{#if fallback}}
+        <Card style=\{{ marginBottom: 16 }} title='{{{title}}}' />
+        {{else if (eq kind 'descriptions')}}
+        <Card style=\{{ marginBottom: 16 }} title='{{{title}}}'>
+            <MyDescription descriptions={ {{varName}}.map(item => ({ label: item.label, value: obj?.[item.name] ?? '' })) } />
+        </Card>
+        {{else if (eq kind 'table')}}
+        <Card style=\{{ marginBottom: 16 }} title='{{{title}}}'>
+            <MyTable rowKey='id' columns={ {{varName}} } dataSource={obj?.{{blockId}} ?? []} />
+        </Card>
+        {{else if (eq kind 'form')}}
+        <Card style=\{{ marginBottom: 16 }} title='{{{title}}}'>
+            <MyForm externalForm={ {{blockId}}Form } formItems={ {{varName}} } record={obj} layout='vertical' />
+        </Card>
+        {{else if (eq kind 'tabs')}}
+        <Card style=\{{ marginBottom: 16 }}>
+            <Tabs items={ {{varName}} } activeKey={activeKey} onChange={setActiveKey} />
+        </Card>
+        {{else if (eq kind 'alert')}}
+        <Alert showIcon type='{{alertType}}' message='{{{message}}}' style=\{{ marginBottom: 16 }} />
+        {{/if}}
+    )
+}
+
+{{/each}}

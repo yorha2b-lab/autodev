@@ -67,7 +67,7 @@ module.exports = ({ forge, needMock, wrapCode, loadoutTpl, responseSuccess, cont
             renderAction: `{${contextStringify({ context: imgAction, maxLength: 120 })}}`.replace(/\n/g, '\n    '),
             initParams: `{ ${hasTabs ? 'type: activeKey,' : ''}${hasPagination ? 'pageNo: 1 , pageSize: 10' : ''}}`,
             uri: `request('/api/${needMock ? fileName : 'BUNKER_API_ANCHOR_pages'}', { method: 'POST', body: params })`,
-            pageStruct: pageStruct || ['stateBlock', 'hookBlock', 'handleBlock', hasOperate ? 'operateBlock' : '', 'renderBlock'].filter(Boolean),
+            pageStruct: pageStruct || ['stateBlock', 'hookBlock', 'handleBlock', hasOperate ? 'operateBlock' : '', 'strikerBlock'].filter(Boolean),
         }
 
         const resourceExports = [hasTabs && 'tabs', hasFormItems && 'formItems', 'modalItems', 'tableColumns'].filter(Boolean)
