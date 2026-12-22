@@ -54,12 +54,23 @@ if __name__ == '__main__':
         json.dump(referrers, f)
 
     # 战绩结算
-    c_df = pd.read_csv('ghrs-data/clones_ledger.csv')
+    # 战绩结算
+    c_df = pd.read_csv('ghrs-data/clones_ledger.csv').sort_values('date')
+    c_df['cum'] = c_df['clones'].cumsum()
     total_clones = int(c_df['clones'].sum())
+
+    milestone_date = None
+    level = (total_clones // 5000) * 5000
+    if level >= 5000:
+        hit = c_df[c_df['cum'] >= level]
+        if not hit.empty:
+            milestone_date = str(hit['date'].iloc[0])
+
     stats = {
         'total_clones': total_clones,
         'stars': repo_info['stargazers_count'],
-        'forks': repo_info['forks_count']
+        'forks': repo_info['forks_count'],
+        'milestone_date': milestone_date,
     }
     with open('bunker-stats.json', 'w') as f:
         json.dump(stats, f)

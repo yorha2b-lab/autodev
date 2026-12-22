@@ -129,8 +129,8 @@ def plot_markowitz_frontier(ax, week_mat):
                    s=90, edgecolors='white', lw=0.8, zorder=6)
         dx = -8 if stds[i] > np.median(stds) * 2.0 else 3
         ha = 'right' if dx < 0 else 'left'
-        tag = f'{name} (859 Meme)' if (
-            name == 'Tue' and stds[i] > 60) else name
+        tag = f'{name} ({int(np.max(R[:, i]))} Meme)' if (
+            stds[i] > 100) else name
         ax.annotate(tag, (stds[i], mu[i]), xytext=(dx, 4), textcoords='offset points',
                     color=stock_colors[i], fontsize=8.5, fontweight='bold', ha=ha)
 

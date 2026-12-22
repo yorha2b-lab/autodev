@@ -19,13 +19,12 @@ export const EditableRow = ({ index, record, columns, draggable, ...props }) => 
             const extra = {}
             columns.forEach(col => {
                 if (col.dataIndex in record && col.mode) {
-                    extra[col.dataIndex] = record[col.dataIndex]?.toString()?.split(',') || []
+                    const val = record[col.dataIndex]
+                    extra[col.dataIndex] = Array.isArray(val) ? val : (val ? val.toString().split(',').filter(Boolean) : [])
                 }
                 if (col.dataIndex in record && col.editType?.includes('date')) {
                     const val = record[col.dataIndex]
-                    extra[col.dataIndex] = val
-                        ? (Array.isArray(val) ? val.map(v => dayjs(v)) : dayjs(val))
-                        : null
+                    extra[col.dataIndex] = val ? (Array.isArray(val) ? val.map(v => dayjs(v)) : dayjs(val)) : null
                 }
             })
             form.setFieldsValue({ ...record, ...extra })
@@ -79,23 +78,23 @@ export const EditableCell = ({ mode, title, record, rowKey, editMode, editable, 
         setEditing(prev => !prev)
         let val = record[dataIndex]
         if (mode) {
-            val = val ? val.toString().split(',') : []
+            val = Array.isArray(val) ? val : (val ? val.toString().split(',').filter(Boolean) : [])
         } else if (isDate && val) {
             val = Array.isArray(val) ? val.map(v => dayjs(v)) : dayjs(val)
         }
         form.setFieldsValue({ [dataIndex]: val })
     }
 
-    const save = async () => {
+    const save = async (shouldClose = true) => {
         try {
             const values = await form.validateFields([dataIndex])
-            if (mode && Array.isArray(values[dataIndex])) {
-                values[dataIndex] = values[dataIndex].join(',')
+            if (mode) {
+                values[dataIndex] = Array.isArray(values[dataIndex]) ? values[dataIndex].join(',') : ''
             }
             if (editType?.includes('date') && values[dataIndex]) {
                 values[dataIndex] = Array.isArray(values[dataIndex]) ? values[dataIndex].map(v => v.valueOf()) : values[dataIndex].valueOf()
             }
-            if (!defaultEdit && editMode === 'cellEdit') {
+            if (shouldClose && !defaultEdit && editMode === 'cellEdit') {
                 toggleEdit()
             }
             handleSave({ ...record, ...values })
@@ -114,6 +113,7 @@ export const EditableCell = ({ mode, title, record, rowKey, editMode, editable, 
         name: dataIndex,
         readOnly: disabled,
         placeholder: placeholder ?? title,
+        ...(mode ? { onChange: () => save(false) } : {}),
         type: editType === 'text' ? 'default' : editType,
         props: {
             ...colProps,

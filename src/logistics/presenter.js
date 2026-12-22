@@ -70,6 +70,7 @@ const bootSequence = async (version, local) => {
 
 const terminalCollapse = async (duration = 1500, dialog, result) => {
 
+    let stats = {}
     let currentTotal = 0
     const MIRROR_URL = 'https://cdn.jsdelivr.net/gh/yorha2b-lab/autodev@github-repo-stats/bunker-stats.json'
 
@@ -98,7 +99,33 @@ const terminalCollapse = async (duration = 1500, dialog, result) => {
         '5f 43 4f 44 45 5f' // _CODE_
     ]
 
-    const threshold = 5000
+    try {
+        if (result.logistics.supporter.getConfig().fetchClone) {
+            const controller = new AbortController()
+            const timeoutId = setTimeout(() => controller.abort(), 800)
+            const response = await fetch(MIRROR_URL, { signal: controller.signal })
+            stats = await response.json()
+            currentTotal = stats.total_clones || 0
+            clearTimeout(timeoutId)
+        }
+    } catch (e) {
+        currentTotal = 0
+    }
+
+    const step = 5000
+    const currentLevel = Math.floor(currentTotal / step) * step
+    let threshold = currentLevel + step
+
+    if (currentLevel >= step) {
+        if (stats?.milestone_date) {
+            const daysPassed = (Date.now() - new Date(stats.milestone_date).getTime()) / 86400000
+            if (daysPassed <= 7) {
+                threshold = currentLevel
+            }
+        } else if (currentTotal - currentLevel < 300) {
+            threshold = currentLevel
+        }
+    }
     const endTime = Date.now() + duration
     const width = process.stdout.columns || 80
     const isLegendary = currentTotal >= threshold

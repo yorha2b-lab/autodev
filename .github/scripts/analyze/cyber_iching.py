@@ -26,7 +26,8 @@ def setup_cjk_font():
             if key in low_name:
                 plt.rcParams['font.sans-serif'] = [real_name, 'DejaVu Sans']
                 plt.rcParams['axes.unicode_minus'] = False
-                plt.rcParams['font.monospace'] = [real_name, 'DejaVu Sans Mono']
+                plt.rcParams['font.monospace'] = [
+                    real_name, 'DejaVu Sans Mono']
                 return True
     plt.rcParams['axes.unicode_minus'] = False
     return False
@@ -517,10 +518,12 @@ def plot_earthly_branches(ax, dates, y):
     ax.plot(x_pos, medians, color='#ffea00', marker='o', ms=5, lw=1.8,
             label=tx('中位 Clones', 'Median Clones'))
 
+    peak_val = int(y[peak_idx])
     ax.annotate(
-        tx(f'859暴走日: {peak_gz}日', f'Peak 859: {peak_gz}'),
+        tx(f'{peak_val}暴走日: {peak_gz}日', f'Peak {peak_val}: {peak_gz}'),
         xy=(peak_b, means[peak_b]),
-        xytext=(min(11, peak_b + 1.3), means[peak_b] * 0.92),
+        xytext=(peak_b - 2.6 if peak_b >= 9 else peak_b +
+                1.3, means[peak_b] * 0.92),
         color='#ffea00', fontsize=8.5, fontweight='bold',
         arrowprops=dict(arrowstyle='->', color='#ffea00', lw=1.2)
     )
