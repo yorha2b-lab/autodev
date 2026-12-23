@@ -79,7 +79,7 @@ const terminalCollapse = async (duration = 1500, dialog, result) => {
             const controller = new AbortController()
             const timeoutId = setTimeout(() => controller.abort(), 800)
             const response = await fetch(MIRROR_URL, { signal: controller.signal })
-            const stats = await response.json()
+            stats = await response.json()
             currentTotal = stats.total_clones || 0
             clearTimeout(timeoutId)
         }
