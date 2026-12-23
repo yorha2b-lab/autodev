@@ -35,9 +35,7 @@ export const {{compName}} = ({ obj }) => {
             <MyForm externalForm={ {{blockId}}Form } formItems={ {{varName}} } record={obj} layout='vertical' />
         </Card>
         {{else if (eq kind 'tabs')}}
-        <Card style=\{{ marginBottom: 16 }}>
-            <Tabs items={ {{varName}} } activeKey={activeKey} onChange={setActiveKey} />
-        </Card>
+        <Card tabList={ {{varName}} } activeTabKey={activeKey} onTabChange={setActiveKey} style=\{{ marginBottom: 16 }} />
         {{else if (eq kind 'alert')}}
         <Alert showIcon type='{{alertType}}' message='{{{message}}}' style=\{{ marginBottom: 16 }} />
         {{/if}}

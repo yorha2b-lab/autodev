@@ -11,7 +11,11 @@ module.exports = ({ template, logistics }) => {
 
     const { hbsDir } = logistics.supporter.getConfig()
     const tplDir = !!hbsDir ? path.join(process.cwd(), hbsDir) : path.join(__dirname, `../workshop/${template}/blueprint`)
-    const moldsDir = !!hbsDir ? path.join(process.cwd(), hbsDir, 'molds') : path.join(__dirname, `../workshop/${template}/blueprint/molds`)
+    const moldsDir = !!hbsDir ? path.join(process.cwd(), hbsDir, 'molds') : path.join(__dirname, `../workshop/${template}/molds`)
+
+    if (!!hbsDir && !fs.existsSync(moldsDir)) {
+        fs.mkdirSync(moldsDir, { recursive: true })
+    }
 
     fs.readdirSync(moldsDir).forEach(file => {
         if (file.endsWith('.hbs')) {
