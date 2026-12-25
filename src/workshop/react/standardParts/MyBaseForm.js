@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
-import { formNode } from './index'
 import { Form, Button } from 'antd'
+import { formNode } from './formNode'
 import { PlusOutlined } from '@ant-design/icons'
 
 const getValueFromEvent = e => {

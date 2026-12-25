@@ -44,7 +44,11 @@ export const MyTable = ({ size, query, total, search, options, autoScroll, onCha
         return columns.map(col => {
             let currentCol = { ...col }
             if (col.renderAction && renderAction?.[col.dataIndex]) {
-                currentCol.render = renderAction[col.dataIndex]
+                if (typeof renderAction[col.dataIndex] === 'function') {
+                    currentCol.render = renderAction[col.dataIndex]
+                } else {
+                    currentCol = { ...currentCol, ...renderAction[col.dataIndex] }
+                }
             }
             if (col.search) {
                 currentCol = {

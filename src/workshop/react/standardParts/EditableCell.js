@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { Form } from 'antd'
-import { formNode } from './index'
+import { formNode } from './formNode'
 import { TableContext } from './MyTable'
 import { SortableElement } from 'react-sortable-hoc'
 import { useRef, useState, useEffect, useContext, createContext } from 'react'
