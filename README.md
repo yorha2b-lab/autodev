@@ -2,8 +2,7 @@
 
 [English](./README_EN.md) | 简体中文
 
-![Auto CRUD Copilot Banner](<img width="1536" height="527" alt="banner" src="https://github.com/user-attachments/assets/32b5d9db-1323-4fce-b016-a28e779cd2dd" />
-)
+![Auto CRUD Copilot Banner](https://github.com/user-attachments/assets/32b5d9db-1323-4fce-b016-a28e779cd2dd)
 
 [![NPM Version](https://img.shields.io/npm/v/@yorha2b-lab/autodev.svg?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@yorha2b-lab/autodev)
 [![NPM Downloads](https://img.shields.io/npm/dm/@yorha2b-lab/autodev.svg?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@yorha2b-lab/autodev)
