@@ -31,7 +31,11 @@ module.exports = ({ yorha, dialog, logistics, headquarters }) => {
                 const buffer = Buffer.concat(body)
                 const encoding = proxyRes.headers['content-encoding']
                 try {
-                    const rawBody = encoding === 'gzip' ? zlib.gunzipSync(buffer) : buffer
+                    const rawBody = encoding === 'gzip'
+                        ? zlib.gunzipSync(buffer)
+                        : encoding === 'br'
+                            ? zlib.brotliDecompressSync(buffer)
+                            : buffer
                     const json = JSON.parse(rawBody.toString())
                     const coreData = unwrapSignal(json)
                     if (!isQuerySignal(req, json, coreData)) {
@@ -45,7 +49,7 @@ module.exports = ({ yorha, dialog, logistics, headquarters }) => {
                     }
                     if (!sampleData) return
                     const referer = req.headers.referer || 'http://localhost'
-                    const urlPath = new URL(referer).pathname
+                    const urlPath = new URL(referer, 'http://localhost').pathname
                     const fileName = routeMap?.[urlPath] ?? urlPath.split('/').filter(Boolean).at(-1)
                     const fingerprint = getJsonFingerprint(coreData)
                     const lastFingerprint = hackedRegistry.get(fileName)
@@ -106,7 +110,11 @@ module.exports = ({ yorha, dialog, logistics, headquarters }) => {
         })
     }
 
-    const destroy = async () => await server?.close()
+    const destroy = () => new Promise(resolve => {
+        if (!server) return resolve()
+        server.closeAllConnections?.()
+        server.close(() => resolve())
+    })
 
     erupt()
 

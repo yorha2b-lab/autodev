@@ -133,9 +133,7 @@ const cleanup = ({ input, targetDir, error = null, mockPath = null, syncMenus = 
     if (input && fs.existsSync(input)) {
         try {
             fs.unlinkSync(input)
-        } catch (e) {
-            // 忽略文件锁定，静默放行
-        }
+        } catch (e) { }
     }
 
     return { ok: true, rolledBack: false }

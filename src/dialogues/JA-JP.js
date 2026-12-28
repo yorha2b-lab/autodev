@@ -44,7 +44,6 @@ module.exports = {
         envCopy: '.envストレージ保存完了',
         systemStandby: 'システム待機状態...',
         configCopy: 'config.jsストレージ保存完了',
-        missionUnknown: 'ミッション要件を特定できません。',
         desc: 'AI駆動型フロントエンドCRUDコード生成システム',
         initDesc: '現在のディレクトリにBunker構築環境を初期化',
         argDesc: 'フロントエンドフレームワークテンプレートを指定',
@@ -56,6 +55,7 @@ module.exports = {
         configCheck: '既存のconfig.jsファイルを検出。生成処理をスキップ',
         star: 'このシステムが役立った場合、GitHubでスターをお願いします ⭐',
         towerOnline: port => `シグナル迎撃塔オンライン [周波数: ${port}]`,
+        missionUnknown: virus => `ミッション要件を特定できません: ${virus}`,
         bootDesc: '全チャンネル連携監視を開始：Page/Part/API協調構築をサポート',
         systemOffline: 'ニューラルクラウド接続を切断中。データを物理封印します...',
         accessDenied: '司令部アクセス拒否：API Keyが無効、または利用上限に達しています',
@@ -68,6 +68,7 @@ module.exports = {
         strategicThreshold: (target, current) => `物理複製数が戦略閾値 ${target} を突破しました。現在戦力：${current}`,
         frameworkNotSupported: template => `[${template}] フレームワークは現在未対応です。Pull Requestによる貢献を歓迎します`,
         initComplete: cmd => `Bunker展開完了。迅速な戦場投入のため、[物理実装]として ${cmd} をpackage.json scriptsへ追加してください`,
+        noBunkerDir: cmd => `bunker 前哨基地ディレクトリが検出されませんでした。まずプロジェクトルートで ${cmd} を実行し、配備を完了してください。`,
         isLegendary: (unlockAchievement, current, target) => unlockAchievement ? 'おめでとうございます、指揮官。あなたの構築プロトコルは人類の栄光の一部となりました' : `現在の構築数：${current}。${target}個の勲章獲得まで残り ${target - current} 回`,
     },
     devola: {

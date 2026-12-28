@@ -1,7 +1,7 @@
 const { Segment, useDefault } = require('segmentit')
 const segmentit = useDefault(new Segment())
 
-const dataKeys = ['data', 'list', 'items', 'datas', 'rows', 'result', 'payload', 'results', 'dataList']
+const dataKeys = ['rows', 'data', 'list', 'items', 'datas', 'result', 'payload', 'results', 'dataList']
 const actionWords = ['删除', '作废', '审核', '审批', '导出', '编辑', '修改', '新增', '创建', '查看', '详情', '启用', '禁用', '下载', '驳回']
 
 const unwrapSignal = json => {
@@ -19,14 +19,18 @@ const unwrapSignal = json => {
     return null
 }
 
+const getSemanticKeywords = text => {
+    const content = Array.isArray(text) ? text.join(' ') : (text || '')
+    const result = segmentit.doSegment(content, { simple: true, stripPunctuation: true })
+    return Array.from(new Set(result.filter(word => word.length >= 2 && !/^[0-9]+$/.test(word))))
+}
+
 const unwrapSchemaRef = schemaObj => {
     if (!schemaObj) return null
-    // 1. 如果传进来直接是个数组描述
     if (schemaObj.type === 'array') {
         return schemaObj.items?.$ref || schemaObj.items
     }
     const props = schemaObj.properties || schemaObj
-    // 2. 共享同一套 DATA_KEYS 关键词清单！
     for (const key of dataKeys) {
         const target = props[key]
         if (target && (target.type === 'array' || target.items?.$ref)) {
@@ -34,15 +38,6 @@ const unwrapSchemaRef = schemaObj => {
         }
     }
     return null
-}
-
-const getSemanticKeywords = text => {
-    const content = Array.isArray(text) ? text.join(' ') : (text || '')
-    const result = segmentit.doSegment(content, {
-        simple: true, // 开启简易模式，提升吞吐效率
-        stripPunctuation: true // 过滤掉所有的标点符号
-    })
-    return Array.from(new Set(result.filter(word => word.length >= 2 && !/^[0-9]+$/.test(word))))
 }
 
 const hasDeepKey = (obj, depth = 0) => {
@@ -57,7 +52,7 @@ const hasDeepKey = (obj, depth = 0) => {
 
 const isQuerySignal = (req, json, coreData) => {
     const pathname = req.url.split('?')[0].toLowerCase()
-    const actionKeywords = ['add', 'delete', 'update', 'save', 'remove', 'edit', 'insert', 'create', 'export', 'upload']
+    const actionKeywords = ['oss', 'add', 'save', 'edit', 'info', 'dict', 'menu', 'auth', 'menus', 'login', 'token', 'delete', 'update', 'remove', 'insert', 'create', 'export', 'upload', 'detail', 'logout', 'options', 'permissions']
     if (actionKeywords.some(key => pathname.split(/[/\-_]/).includes(key))) {
         return false
     }
@@ -75,8 +70,8 @@ const getLocalScore = (api, pageKeywords, moduleName) => {
     const tags = (api.tags || []).join(' ').toLowerCase()
     const mod = normalize(moduleName)
 
-    if (normalize(path).includes(mod)) score += 50
-    if (normalize(tags).includes(mod)) score += 50
+    if (mod && normalize(path).includes(mod)) score += 50
+    if (mod && normalize(tags).includes(mod)) score += 50
 
     pageKeywords.forEach(word => {
         const w = word.toLowerCase()

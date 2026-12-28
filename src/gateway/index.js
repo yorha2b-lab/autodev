@@ -1,5 +1,6 @@
 module.exports = ({ yorha, dialog, logistics, constitution }) => {
 
+    const fs = require('fs')
     const sharp = require('sharp')
 
     const { sleep } = logistics.presenter
@@ -9,37 +10,29 @@ module.exports = ({ yorha, dialog, logistics, constitution }) => {
     const openAI = require('./client')()
     const askAI = require('./protocol')({ yorha, sleep, dialog, openAI })
 
+    const askText = content => askAI({
+        model: textModel,
+        messages: [
+            { role: 'system', content: FRONTEND_ENGINEER },
+            { role: 'user', content }
+        ]
+    })
+
     return {
         askAI,
-        simulation: async ({ columns, fileName }) => {
-            return askAI({
-                model: textModel,
-                messages: [
-                    { role: 'system', content: FRONTEND_ENGINEER },
-                    { role: 'user', content: constitution.simulation({ columns, fileName }) }
-                ]
-            })
-        },
-        similarity: async ({ fileName, english }) => {
-            return askAI({
-                model: textModel,
-                messages: [
-                    { role: 'system', content: FRONTEND_ENGINEER },
-                    { role: 'user', content: constitution.similarity({ fileName, english }) }
-                ]
-            })
-        },
-        council: async ({ bunkerAnchors, realApis }) => {
-            return askAI({
-                model: textModel,
-                messages: [
-                    { role: 'system', content: FRONTEND_ENGINEER },
-                    { role: 'user', content: constitution.council({ bunkerAnchors, realApis }) }
-                ]
-            })
-        },
+        simulation: ({ columns, fileName }) => askText(constitution.simulation({ columns, fileName })),
+        similarity: ({ fileName, english }) => askText(constitution.similarity({ fileName, english })),
+        council: ({ bunkerAnchors, realApis }) => askText(constitution.council({ bunkerAnchors, realApis })),
+        reconciler: ({ responseStr, resourceStr }) => askText(constitution.reconciler({ responseStr, resourceStr })),
+        maintain: ({ prdText, moduleName, moduleCodeView }) => askText(constitution.maintain({ prdText, moduleName, moduleCodeView })),
+
         replicate: async ({ schema, prompt, filePath }) => {
+            if (!filePath || !fs.existsSync(filePath)) {
+                throw new Error(`Image file not found: ${filePath}`)
+            }
+
             const compressedBuffer = await sharp(filePath)
+                .flatten({ background: '#ffffff' })
                 .resize(1280, null, { withoutEnlargement: true })
                 .jpeg({ quality: 80 })
                 .toBuffer()
@@ -57,25 +50,9 @@ module.exports = ({ yorha, dialog, logistics, constitution }) => {
                         ]
                     }
                 ],
-                response_format: schema ? { strict: true, type: 'json_schema', json_schema: schema } : { type: 'json_object' }
-            })
-        },
-        reconciler: async ({ responseStr, resourceStr }) => {
-            return askAI({
-                model: textModel,
-                messages: [
-                    { role: 'system', content: FRONTEND_ENGINEER },
-                    { role: 'user', content: constitution.reconciler({ responseStr, resourceStr }) }
-                ]
-            })
-        },
-        maintain: async ({ prdText, moduleName, moduleCodeView }) => {
-            return askAI({
-                model: textModel,
-                messages: [
-                    { role: 'system', content: FRONTEND_ENGINEER },
-                    { role: 'user', content: constitution.maintain({ prdText, moduleName, moduleCodeView }) }
-                ]
+                response_format: schema
+                    ? { type: 'json_schema', json_schema: { strict: true, ...schema } }
+                    : { type: 'json_object' }
             })
         },
     }

@@ -21,7 +21,13 @@ const extract = async ({ input, prompt = null, schema = null }) => {
     let { tabs = [] } = pageConfig || {}
     let { formItems = [], processedColumns = [] } = forge({ pageConfig: pageConfig || {} })
 
-    tabs = tabs.filter(tab => tab?.key).map(tab => ({ ...tab, children: `<${tab.key.at(0).toUpperCase()}${tab.key.slice(1)}/>` }))
+    tabs = tabs
+        .filter(tab => tab?.key !== undefined && tab?.key !== null && String(tab.key).trim() !== '')
+        .map(tab => {
+            const rawKey = String(tab.key).trim()
+            const compName = /^[a-zA-Z]/.test(rawKey) ? `${rawKey.charAt(0).toUpperCase()}${rawKey.slice(1)}` : `Tab${rawKey}`
+            return { ...tab, children: `<${compName}/>` }
+        })
     processedColumns = processedColumns.map(col => {
         const nextCol = { ...col }
         delete nextCol.type
@@ -95,9 +101,7 @@ module.exports = {
 
             try {
                 if (fs.existsSync(input)) fs.unlinkSync(input)
-            } catch (e) {
-                // 忽略文件锁定，静默放行
-            }
+            } catch (e) { }
         } catch (error) {
             pod042.fail(spinner, dialog.pod042.partialConstructionAborted(error))
         }

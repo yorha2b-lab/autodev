@@ -86,14 +86,14 @@ module.exports = ({ llm, yorha, dialog, logistics }) => {
                     }
                     console.log(chalk.red.bold(`╰───────────────────────── [ Devola & Popola: "We won't let you fall" ] ─────────\n`))
                 } catch (e) {
-                    devola.report(dialog.devola.exception(e.message), 'red')
+                    devola.fail(spinner, dialog.devola.exception(e))
                 }
             })
 
             const browserDialog = { toastText: dialog.devola.toast }
             await page.evaluateOnNewDocument(({ toastText }) => {
-                if (window.__hasBunkerListener__) return
-                window.__hasBunkerListener__ = true
+                if (window.__hasTwinsListener__) return
+                window.__hasTwinsListener__ = true
                 const showBunkerInput = () => new Promise(resolve => {
                     const overlay = document.createElement('div')
                     overlay.style.cssText = `
@@ -167,7 +167,7 @@ module.exports = ({ llm, yorha, dialog, logistics }) => {
             }, browserDialog)
         } catch (error) { }
 
-        if (page.url() === 'about:blank') await page.goto(prdDoc)
+        if (prdDoc && page.url() === 'about:blank') await page.goto(prdDoc)
         devola.report(dialog.devola.ready, 'green')
     }
 

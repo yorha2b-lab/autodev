@@ -14,7 +14,7 @@ module.exports = (acp, concurrency = 1) => {
         try {
             await task()
         } catch (err) {
-            acp.yorha.pod153.report(acp.dialog.pod153.signalLinkFault(err.message), 'red')
+            acp.yorha.pod153.report(acp.dialog.pod153.signalLinkFault(err), 'red')
         } finally {
             running--
             next()

@@ -14,10 +14,16 @@ module.exports = async ({ llm, yorha, dialog, logistics }) => {
 
     pod153.report(dialog.pod153.autonomousAddressing, 'magenta')
 
+    let apiData = {}
     const enumParamsMap = {}
-    const apiResponse = await fetch(apiDoc)
-    const text = await apiResponse.text()
-    const apiData = JSON5.parse(text)
+    try {
+        const apiResponse = await fetch(apiDoc, { signal: AbortSignal.timeout(8000) })
+        if (!apiResponse.ok) throw new Error(`HTTP ${apiResponse.status}`)
+        apiData = JSON5.parse(await apiResponse.text())
+    } catch (err) {
+        pod153.report(dialog.pod153.signalLinkFault(err.message), 'red')
+        return null
+    }
 
     const validMethods = ['get', 'post', 'put', 'delete', 'patch']
     const refinedApis = Object.entries(apiData.paths || {}).flatMap(([apiUrl, methods]) => {
@@ -220,7 +226,8 @@ module.exports = async ({ llm, yorha, dialog, logistics }) => {
                     if (pagesConfig) {
                         const { uri: pagesApi, method: pagesMethod } = pagesConfig
                         const schemas = getDefinitions()
-                        const methodObj = apiData.paths[pagesApi]?.[pagesMethod] ?? apiData.paths[pagesApi]?.[pagesMethod?.toLowerCase()]
+                        const matchedPagesPath = findMatchedPath(pagesApi)
+                        const methodObj = apiData.paths?.[matchedPagesPath]?.[pagesMethod] ?? apiData.paths?.[matchedPagesPath]?.[pagesMethod?.toLowerCase()]
                         let schemaName = methodObj?.parameters?.flatMap(item => Object.values(item.schema ?? {})?.flatMap(def => typeof def === 'string' ? def.split('/')?.at(-1) : []))?.[0]
                         if (!schemaName && methodObj?.requestBody) {
                             const bodySchema = methodObj.requestBody.content?.['application/json']?.schema
@@ -240,7 +247,7 @@ module.exports = async ({ llm, yorha, dialog, logistics }) => {
             }
             return null
         } catch (e) {
-            pod153.report(dialog.pod153.signalLinkFault(e.message), 'red')
+            pod153.report(dialog.pod153.signalLinkFault(e), 'red')
             return null
         }
     }

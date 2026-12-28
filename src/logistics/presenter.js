@@ -12,19 +12,19 @@ const yorha = () => {
             return spinner
         },
         fail(spinner, text) {
-            spinner ? spinner.fail(chalk.red(`${name} ${text}`)) : console.log(chalk.red(`${name} ${text}`))
+            spinner?.fail(chalk.red(`${name} ${text}`))
         },
         report(text, color = 'yellow') {
             console.log(chalk[color](`${name} ${text}`))
         },
-        update(spinner, text) {
-            spinner.text = chalk.cyan(`${name} ${text}`)
-        },
         warning(spinner, text) {
-            spinner.warn(chalk.yellow(`${name} ${text}`))
+            spinner?.warn(chalk.yellow(`${name} ${text}`))
         },
         success(spinner, text) {
-            spinner.succeed(chalk.green(`${name} ${text}`))
+            spinner?.succeed(chalk.green(`${name} ${text}`))
+        },
+        update(spinner, text) {
+            if (spinner) spinner.text = chalk.cyan(`${name} ${text}`)
         },
     })
 
@@ -69,97 +69,99 @@ const bootSequence = async (version, local) => {
 }
 
 const terminalCollapse = async (duration = 1500, dialog, result) => {
+    return new Promise(async resolve => {
+        let stats = {}
+        let currentTotal = 0
+        const MIRROR_URL = 'https://cdn.jsdelivr.net/gh/yorha2b-lab/autodev@github-repo-stats/bunker-stats.json'
 
-    let stats = {}
-    let currentTotal = 0
-    const MIRROR_URL = 'https://cdn.jsdelivr.net/gh/yorha2b-lab/autodev@github-repo-stats/bunker-stats.json'
-
-    try {
-        if (result.logistics.supporter.getConfig().fetchClone) {
-            const controller = new AbortController()
-            const timeoutId = setTimeout(() => controller.abort(), 800)
-            const response = await fetch(MIRROR_URL, { signal: controller.signal })
-            stats = await response.json()
-            currentTotal = stats.total_clones || 0
-            clearTimeout(timeoutId)
+        try {
+            if (result.logistics.supporter.getConfig().fetchClone) {
+                const controller = new AbortController()
+                const timeoutId = setTimeout(() => controller.abort(), 800)
+                const response = await fetch(MIRROR_URL, { signal: controller.signal })
+                stats = await response.json()
+                currentTotal = stats.total_clones || 0
+                clearTimeout(timeoutId)
+            }
+        } catch (e) {
+            currentTotal = 0
         }
-    } catch (e) {
-        currentTotal = 0
-    }
 
-    const coreFragments = [
-        '47 4c 4f 52 59', // GLORY
-        '54 4f 20 4d 41', // TO MA
-        '4e 4b 49 4e 44', // NKIND
-        '59 6f 52 48 61', // YoRHa
-        '32 42 2d 55 6e', // 2B-Un
-        '69 74 20 4f 4b', // it OK
-        '39 53 2d 48 61', // 9S-Ha
-        '63 6b 69 6e 67', // cking
-        '5f 43 4f 44 45 5f' // _CODE_
-    ]
+        const coreFragments = [
+            '47 4c 4f 52 59', // GLORY
+            '54 4f 20 4d 41', // TO MA
+            '4e 4b 49 4e 44', // NKIND
+            '59 6f 52 48 61', // YoRHa
+            '32 42 2d 55 6e', // 2B-Un
+            '69 74 20 4f 4b', // it OK
+            '39 53 2d 48 61', // 9S-Ha
+            '63 6b 69 6e 67', // cking
+            '5f 43 4f 44 45 5f' // _CODE_
+        ]
 
-    const step = 5000
-    const currentLevel = Math.floor(currentTotal / step) * step
-    let threshold = currentLevel + step
+        const step = 5000
+        const currentLevel = Math.floor(currentTotal / step) * step
+        let threshold = currentLevel + step
 
-    if (currentLevel >= step) {
-        if (stats?.milestone_date) {
-            const daysPassed = (Date.now() - new Date(stats.milestone_date).getTime()) / 86400000
-            if (daysPassed <= 7) {
+        if (currentLevel >= step) {
+            if (stats?.milestone_date) {
+                const daysPassed = (Date.now() - new Date(stats.milestone_date).getTime()) / 86400000
+                if (daysPassed <= 7) {
+                    threshold = currentLevel
+                }
+            } else if (currentTotal - currentLevel < 300) {
                 threshold = currentLevel
             }
-        } else if (currentTotal - currentLevel < 300) {
-            threshold = currentLevel
         }
-    }
-    const endTime = Date.now() + duration
-    const width = process.stdout.columns || 80
-    const isLegendary = currentTotal >= threshold
+        const endTime = Date.now() + duration
+        const width = process.stdout.columns || 80
+        const isLegendary = currentTotal >= threshold
 
-    if (isLegendary) {
-        const achievement = `${threshold}+`
-        const hex = achievement.split('').map(char => char.charCodeAt(0).toString(16)).join(' ')
-        coreFragments.push(chalk.yellow.bold(hex))
-        coreFragments.push(chalk.yellow.bold('4c 45 47 45 4e 44')) // "LEGEND"
-    }
+        if (isLegendary) {
+            const achievement = `${threshold}+`
+            const hex = achievement.split('').map(char => char.charCodeAt(0).toString(16)).join(' ')
+            coreFragments.push(chalk.yellow.bold(hex))
+            coreFragments.push(chalk.yellow.bold('4c 45 47 45 4e 44')) // "LEGEND"
+        }
 
-    const interval = setInterval(() => {
-        if (Date.now() > endTime) {
-            clearInterval(interval)
-            console.log(dialog.bunker.dataSynced)
-            if (currentTotal !== 0) {
-                if (isLegendary) {
-                    console.log(chalk.yellow.bold(dialog.bunker.strategicThreshold(threshold, currentTotal)))
+        const interval = setInterval(() => {
+            if (Date.now() > endTime) {
+                clearInterval(interval)
+                console.log(dialog.bunker.dataSynced)
+                if (currentTotal !== 0) {
+                    if (isLegendary) {
+                        console.log(chalk.yellow.bold(dialog.bunker.strategicThreshold(threshold, currentTotal)))
+                    }
+                    console.log(chalk.yellow(dialog.bunker.isLegendary(isLegendary, currentTotal, threshold)))
                 }
-                console.log(chalk.yellow(dialog.bunker.isLegendary(isLegendary, currentTotal, threshold)))
+                console.log(chalk.cyan(dialog.bunker.star))
+                console.log(chalk.gray(dialog.bunker.exit))
+                resolve()
+                process.exit(0)
+                return
             }
-            console.log(chalk.cyan(dialog.bunker.star))
-            console.log(chalk.gray(dialog.bunker.exit))
-            process.exit(0)
-            return
-        }
-        let line = ''
-        let visibleLen = 0
-        const stripAnsi = str => str.replace(/\x1b\[[0-9;]*m/g, '')
-        while (visibleLen < width) {
-            if (Math.random() > 0.8) {
-                const frag = coreFragments[Math.floor(Math.random() * coreFragments.length)]
-                const textLen = stripAnsi(frag).length + 1 // 兼容 isLegendary 里已经包过 chalk.yellow 的彩蛋片段
-                if (visibleLen > 0 && visibleLen + textLen > width) break
-                line += chalk.white.bold(frag) + ' '
-                visibleLen += textLen
-            } else {
-                const hex = Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase()
-                const textLen = hex.length + 1 // 固定就是 3 个可见宽度
-                if (visibleLen > 0 && visibleLen + textLen > width) break
-                const color = (isLegendary && Math.random() > 0.95) ? chalk.yellow : (Math.random() > 0.5 ? chalk.cyan : chalk.cyan.dim)
-                line += color(hex) + ' '
-                visibleLen += textLen
+            let line = ''
+            let visibleLen = 0
+            const stripAnsi = str => str.replace(/\x1b\[[0-9;]*m/g, '')
+            while (visibleLen < width) {
+                if (Math.random() > 0.8) {
+                    const frag = coreFragments[Math.floor(Math.random() * coreFragments.length)]
+                    const textLen = stripAnsi(frag).length + 1 // 兼容 isLegendary 里已经包过 chalk.yellow 的彩蛋片段
+                    if (visibleLen > 0 && visibleLen + textLen > width) break
+                    line += chalk.white.bold(frag) + ' '
+                    visibleLen += textLen
+                } else {
+                    const hex = Math.floor(Math.random() * 256).toString(16).padStart(2, '0').toUpperCase()
+                    const textLen = hex.length + 1 // 固定就是 3 个可见宽度
+                    if (visibleLen > 0 && visibleLen + textLen > width) break
+                    const color = (isLegendary && Math.random() > 0.95) ? chalk.yellow : (Math.random() > 0.5 ? chalk.cyan : chalk.cyan.dim)
+                    line += color(hex) + ' '
+                    visibleLen += textLen
+                }
             }
-        }
-        process.stdout.write(line + '\n')
-    }, 40)
+            process.stdout.write(line + '\n')
+        }, 40)
+    })
 }
 
 module.exports = {

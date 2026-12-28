@@ -39,7 +39,7 @@ const weave = async ({ input, blocks, protocol, tmpDir }) => {
         steps++
         const blk = queue.shift()
 
-        const slicePath = await cropSlice({ input, tmpDir, yEnd: blk.yEnd, yStart: blk.yStart, blockId: blk.blockId })
+        const slicePath = blk.slicePath || await cropSlice({ input, tmpDir, yEnd: blk.yEnd, yStart: blk.yStart, blockId: blk.blockId })
 
         let extracted = null
         try {
@@ -50,7 +50,7 @@ const weave = async ({ input, blocks, protocol, tmpDir }) => {
         }
 
         if (!extracted && blk.attempts < MAX_RETRIES) {
-            queue.push({ ...blk, attempts: blk.attempts + 1 })
+            queue.push({ ...blk, slicePath, attempts: blk.attempts + 1 })
             continue
         }
 
@@ -88,6 +88,10 @@ const plan = async ({ input, fileName, targetDir, spinner = null }) => {
         usedIds.add(id)
         return { ...blk, blockId: id, order: idx, attempts: 0 }
     })
+
+    if (blocks.length === 0) {
+        throw new Error('Planner returned 0 UI blocks')
+    }
 
     return { ...result, blocks, protocol }
 }

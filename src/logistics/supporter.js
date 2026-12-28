@@ -1,7 +1,6 @@
 const fs = require('fs')
 const path = require('path')
 const http = require('http')
-const sharp = require('sharp')
 const { execSync } = require('child_process')
 
 const GARBAGE_NAME_RE = /^(image|img|screen|capture|pic|temp|test|新建|未命名|[\d_-]+$)/i
@@ -61,22 +60,30 @@ const toSafeId = (raw, fallback) => {
 }
 
 const derivePageNameFromUrl = rawUrl => {
-    const parsed = new URL(rawUrl)
-    let routePath = parsed.hash ? parsed.hash.replace(/^#/, '') : parsed.pathname
-    routePath = routePath.split('?')[0].replace(/^\/+|\/+$/g, '')
-    if (!routePath) return 'Home'
-    const parts = routePath.split(/[/\-_]/).filter(Boolean)
-    return parts.at(-1) ?? 'capturedPage'
+    try {
+        const parsed = new URL(rawUrl)
+        let routePath = parsed.hash ? parsed.hash.replace(/^#/, '') : parsed.pathname
+        routePath = routePath.split('?')[0].replace(/^\/+|\/+$/g, '')
+        if (!routePath) return 'Home'
+        const parts = routePath.split(/[/\-_]/).filter(Boolean)
+        return parts.at(-1) ?? 'capturedPage'
+    } catch {
+        return 'capturedPage'
+    }
 }
 
 const startStaticServer = (dir, port) => {
     const mimeTypes = {
-        '.html': 'text/html',
-        '.js': 'text/javascript',
         '.css': 'text/css',
+        '.gif': 'image/gif',
         '.png': 'image/png',
         '.jpg': 'image/jpeg',
-        '.svg': 'image/svg+xml'
+        '.html': 'text/html',
+        '.woff2': 'font/woff2',
+        '.ico': 'image/x-icon',
+        '.svg': 'image/svg+xml',
+        '.js': 'text/javascript',
+        '.json': 'application/json',
     }
     const server = http.createServer((req, res) => {
         const reqPath = decodeURIComponent(req.url.split('?')[0])
@@ -100,6 +107,16 @@ const startStaticServer = (dir, port) => {
         })
         tryListen()
     })
+}
+
+const collectFiles = (srcDir, destDir) => {
+    if (!destDir || !fs.existsSync(srcDir)) return []
+    return fs.readdirSync(srcDir, { withFileTypes: true })
+        .filter(entry => entry.isFile() && !entry.name.startsWith('.'))
+        .map(entry => ({
+            from: path.join(srcDir, entry.name),
+            to: path.join(destDir, entry.name),
+        }))
 }
 
 const scanHtmlFiles = (dir, rootDir = dir) => {
@@ -194,30 +211,35 @@ const launchPuppeteer = async (sessionDir, currentBrowser) => {
 }
 
 const cropSlice = async ({ input, tmpDir, blockId, yStart, yEnd }) => {
+    const sharp = require('sharp')
     const meta = await sharp(input).metadata()
     const imgW = meta.width || 1280
     const imgH = meta.height || 800
 
     const s = Math.max(0, Math.min(0.97, Number(yStart) || 0))
     const e = Math.max(s + 0.03, Math.min(1, Number(yEnd) || 1))
-    const pad = 0.03
-    const padS = Math.max(0, s - pad)
-    const padE = Math.min(1, e + pad)
+    const padPx = Math.min(Math.round(imgH * 0.03), 24)
 
-    const top = Math.floor(padS * imgH)
-    const height = Math.max(32, Math.min(imgH - top, Math.ceil((padE - padS) * imgH)))
-    const outPath = path.join(tmpDir, `${blockId}.jpg`)
+    let top = Math.max(0, Math.floor(s * imgH) - padPx)
+    const bottom = Math.min(imgH, Math.ceil(e * imgH) + padPx)
+    const height = Math.max(Math.min(32, imgH), bottom - top)
+    if (top + height > imgH) {
+        top = Math.max(0, imgH - height)
+    }
+
+    fs.mkdirSync(tmpDir, { recursive: true })
+    const outPath = path.join(tmpDir, `${blockId}.png`)
 
     await sharp(input)
         .extract({ left: 0, top, width: imgW, height })
-        .jpeg({ quality: 88 })
+        .png({ compressionLevel: 1 })
         .toFile(outPath)
 
     return outPath
 }
 
 const designate = async ({ pagesDir, fileName, targetDir, similarity, englishTitle }) => {
-    const cleanTitle = englishTitle?.trim()
+    const cleanTitle = englishTitle?.replace(/[^a-zA-Z0-9_-]/g, '')?.trim()
     if (!cleanTitle || cleanTitle.toLowerCase() === fileName.toLowerCase()) {
         return { fileName, targetDir }
     }
@@ -245,6 +267,7 @@ module.exports = {
     isHttpURL,
     getConfig,
     designate,
+    collectFiles,
     scanHtmlFiles,
     killZombiePort,
     launchPuppeteer,
