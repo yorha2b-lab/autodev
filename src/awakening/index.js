@@ -4,7 +4,7 @@ const path = require('path')
 let instance = null
 let isRebooting = false
 
-const init = async ({ template }, dialog, version, local) => {
+const init = async ({ template }, dialog, version, locale) => {
     const recruiter = require('../headquarters/recruiter')
     const logistics = recruiter(path.join(__dirname, '../logistics'))
     const constitution = recruiter(path.join(__dirname, '../constitution'))
@@ -35,7 +35,7 @@ const init = async ({ template }, dialog, version, local) => {
     }
 
     if (version) {
-        await logistics.presenter.bootSequence(version, local)
+        await logistics.presenter.bootSequence(version, locale)
         yorha.operator6O.report(dialog.operator6O.call2B)
     }
 
