@@ -9,7 +9,7 @@ module.exports = ({ llm, yorha, dialog, logistics }) => {
     const { maintain } = llm
     const { devola } = yorha
     const { dehydratePrd, dehydrateCode } = logistics.formatter
-    const { isHttpURL, getConfig, readModuleFiles, launchPuppeteer } = logistics.supporter
+    const { isHttpURL, getConfig, readModuleFiles, bindBrowserHook, launchPuppeteer } = logistics.supporter
 
     const { prdDoc, pagesDir } = getConfig()
     const sessionDir = path.join(process.cwd(), 'bunker', '.twins_session')
@@ -20,11 +20,13 @@ module.exports = ({ llm, yorha, dialog, logistics }) => {
 
         devola.report(dialog.devola.start, 'magenta')
         twinsBrowser = await launchPuppeteer(sessionDir, twinsBrowser)
-        const pages = await twinsBrowser.pages()
-        const page = pages.length > 0 ? pages[0] : await twinsBrowser.newPage()
-
-        try {
-            await page.exposeFunction('nodeMaintainRequirement', async ({ prdText, moduleName }) => {
+        await bindBrowserHook({
+            browser: twinsBrowser,
+            url: prdDoc,
+            fnName: 'nodeMaintainRequirement',
+            boundKey: '__bunkerTwinsBound',
+            payload: { toastText: dialog.devola.toast },
+            handler: async (_targetPage, { prdText, moduleName }) => {
                 if (!prdText || !moduleName) return
                 const pageDir = path.join(process.cwd(), pagesDir, moduleName)
 
@@ -88,10 +90,8 @@ module.exports = ({ llm, yorha, dialog, logistics }) => {
                 } catch (e) {
                     devola.fail(spinner, dialog.devola.exception(e))
                 }
-            })
-
-            const browserDialog = { toastText: dialog.devola.toast }
-            await page.evaluateOnNewDocument(({ toastText }) => {
+            },
+            injectFn: ({ toastText }) => {
                 if (window.__hasTwinsListener__) return
                 window.__hasTwinsListener__ = true
                 const showBunkerInput = () => new Promise(resolve => {
@@ -139,35 +139,19 @@ module.exports = ({ llm, yorha, dialog, logistics }) => {
                         }
                     })
                 })
-                window.addEventListener('contextmenu', async (e) => {
+                window.addEventListener('contextmenu', async e => {
                     const selection = window.getSelection().toString().trim()
                     if (selection && selection.length > 5) {
                         e.preventDefault()
                         const moduleName = await showBunkerInput()
                         if (moduleName) {
                             window.nodeMaintainRequirement({ prdText: selection, moduleName: moduleName.trim() })
-                            const toast = document.createElement('div')
-                            toast.innerText = toastText
-                            toast.style.cssText = `
-                                position: fixed; top: 20px; right: 20px; z-index: 999999;
-                                background: rgba(0, 0, 0, 0.85); color: #ff0055;
-                                border: 1px solid #ff0055; padding: 12px 24px;
-                                font-size: 15px; font-family: monospace; border-radius: 4px;
-                                box-shadow: 0 0 15px rgba(255, 0, 85, 0.5);
-                                pointer-events: none; transition: opacity 0.4s ease;
-                            `
-                            document.body.appendChild(toast)
-                            setTimeout(() => {
-                                toast.style.opacity = '0'
-                                setTimeout(() => toast.remove(), 400)
-                            }, 1200)
+                            window.__bunkerToast?.(toastText, '#ff0055')
                         }
                     }
                 })
-            }, browserDialog)
-        } catch (error) { }
-
-        if (prdDoc && page.url() === 'about:blank') await page.goto(prdDoc)
+            },
+        })
         devola.report(dialog.devola.ready, 'green')
     }
 

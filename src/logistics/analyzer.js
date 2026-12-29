@@ -61,6 +61,41 @@ const isQuerySignal = (req, json, coreData) => {
     return hasListData || hasPaginationFingerprint
 }
 
+const findMatchedPath = (paths = {}, apiUrl = '') => {
+    const cleanUrl = apiUrl.split('?')[0]
+    const noApiPrefix = cleanUrl.replace(/^\/api(?=\/)/, '')
+    return Object.keys(paths).find(p => (
+        p === cleanUrl || p === noApiPrefix || cleanUrl.endsWith(p) || p.endsWith(noApiPrefix)
+    ))
+}
+
+const parseApiDoc = async ({ apiDoc, dialog, pod153 }) => {
+    let apiData = {}
+    try {
+        const JSON5 = require('json5')
+        const apiResponse = await fetch(apiDoc, { signal: AbortSignal.timeout(8000) })
+        if (!apiResponse.ok) throw new Error(`HTTP ${apiResponse.status}`)
+        apiData = JSON5.parse(await apiResponse.text())
+    } catch (err) {
+        pod153.report(dialog.pod153.signalLinkFault(err.message), 'red')
+        return null
+    }
+
+    const definitions = getDefinitions(apiData)
+    const validMethods = ['get', 'post', 'put', 'delete', 'patch']
+    const refinedApis = Object.entries(apiData.paths || {}).flatMap(([apiUrl, methods]) => (
+        Object.entries(methods)
+            .filter(([method]) => validMethods.includes(method.toLowerCase()))
+            .map(([method, info]) => ({
+                path: apiUrl,
+                tags: info.tags,
+                method: method?.toUpperCase() || '',
+                desc: info.summary || info.description || 'N/A',
+            }))
+    ))
+    return { apiData, definitions, refinedApis }
+}
+
 const normalize = str => str.toLowerCase().replace(/[-_]/g, '')
 
 const getLocalScore = (api, pageKeywords, moduleName) => {
@@ -89,10 +124,98 @@ const getLocalScore = (api, pageKeywords, moduleName) => {
     return score
 }
 
+const resolveSchema = (schema, definitions = {}, visited = new Set()) => {
+    if (!schema) return null
+    let cur = schema
+    let nextVisited = visited
+
+    if (cur.$ref) {
+        const refName = cur.$ref.split('/').at(-1)
+        if (visited.has(refName)) return null
+        nextVisited = new Set(visited)
+        nextVisited.add(refName)
+        cur = definitions[refName]
+        if (!cur) return null
+        if (cur.$ref) return resolveSchema(cur, definitions, nextVisited)
+    }
+
+    if (Array.isArray(cur.allOf)) {
+        const mergedProps = {}
+        let mergedDesc = cur.description || cur.title
+        for (const sub of cur.allOf) {
+            const { schema: resolved } = resolveSchema(sub, definitions, nextVisited) || {}
+            if (resolved?.properties) Object.assign(mergedProps, resolved.properties)
+            if (!mergedDesc && (resolved?.description || resolved?.title)) {
+                mergedDesc = resolved.description || resolved.title
+            }
+        }
+        return { schema: { ...cur, type: 'object', properties: mergedProps, description: mergedDesc }, visited: nextVisited }
+    }
+
+    const variant = cur.oneOf || cur.anyOf
+    if (Array.isArray(variant) && variant.length > 0) {
+        const picked = variant.find(v => v.type !== 'null') || variant[0]
+        return resolveSchema(picked, definitions, nextVisited)
+    }
+
+    return { schema: cur, visited: nextVisited }
+}
+
+const unwrapWrapper = (schema, definitions = {}, visited = new Set()) => {
+    const res = resolveSchema(schema, definitions, visited)
+    if (!res?.schema?.properties) return res
+    const props = res.schema.properties
+    const keys = Object.keys(props)
+    const payloadKey = ['data', 'result', 'payload', 'body'].find(k => k in props)
+    const wrapperSet = new Set(['code', 'msg', 'message', 'success', 'status', 'timestamp', 'traceId', 'data', 'result', 'payload', 'body'])
+    if (payloadKey && keys.length <= 6 && keys.every(k => wrapperSet.has(k) || k.toLowerCase().includes('err'))) {
+        return resolveSchema(props[payloadKey], definitions, res.visited)
+    }
+    return res
+}
+
+const getDefinitions = apiData => apiData?.definitions || apiData?.components?.schemas || {}
+
+const flattenSchema = (schema, definitions = {}, flat = {}, visited = new Set(), depth = 0) => {
+    if (!schema || depth > 5) return flat
+    const resolved = resolveSchema(schema, definitions, visited)
+    if (!resolved?.schema) return flat
+
+    const { schema: cur, visited: nextVisited } = resolved
+    if (cur.type === 'array' || cur.items) {
+        return flattenSchema(cur.items, definitions, flat, nextVisited, depth + 1)
+    }
+
+    if (cur.properties) {
+        for (const [propKey, propSchema] of Object.entries(cur.properties)) {
+            const subResolved = resolveSchema(propSchema, definitions, nextVisited)
+            const sub = subResolved?.schema
+            const desc = propSchema.description || propSchema.title || sub?.description || sub?.title || propKey
+
+            const isObj = Boolean(sub?.properties || sub?.allOf)
+            const isArr = Boolean(sub?.type === 'array' || sub?.items)
+
+            if (isObj) {
+                flattenSchema(propSchema, definitions, flat, nextVisited, depth + 1)
+            } else if (isArr) {
+                if (!(propKey in flat)) flat[propKey] = desc
+                flattenSchema(sub.items, definitions, flat, subResolved.visited, depth + 1)
+            } else {
+                if (!(propKey in flat)) flat[propKey] = desc
+            }
+        }
+    }
+    return flat
+}
+
 module.exports = {
+    parseApiDoc,
     unwrapSignal,
+    unwrapWrapper,
     isQuerySignal,
     getLocalScore,
+    getDefinitions,
+    findMatchedPath,
     unwrapSchemaRef,
     getSemanticKeywords,
 }

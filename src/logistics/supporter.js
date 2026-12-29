@@ -48,6 +48,27 @@ const killZombiePort = port => {
     }
 }
 
+const installBunkerToast = () => {
+    if (window.__bunkerToast) return
+    window.__bunkerToast = (text, color = '#00ffcc') => {
+        const toast = document.createElement('div')
+        toast.innerText = text
+        toast.style.cssText = `
+            position: fixed; top: 20px; right: 20px; z-index: 9999999;
+            background: rgba(0, 0, 0, 0.85); color: ${color};
+            border: 1px solid ${color}; padding: 12px 24px;
+            font-size: 15px; font-family: monospace; border-radius: 4px;
+            box-shadow: 0 0 15px ${color}80;
+            pointer-events: none; transition: opacity 0.4s ease;
+        `
+        document.body.appendChild(toast)
+        setTimeout(() => {
+            toast.style.opacity = '0'
+            setTimeout(() => toast.remove(), 400)
+        }, 1200)
+    }
+}
+
 const getJsonFingerprint = obj => {
     if (!obj || typeof obj !== 'object') return ''
     return Object.keys(Array.isArray(obj) ? (obj[0] || {}) : obj).sort().join(',')
@@ -261,6 +282,42 @@ const designate = async ({ pagesDir, fileName, targetDir, similarity, englishTit
     return { fileName: finalName, targetDir: finalDir }
 }
 
+const bindBrowserHook = async ({ url, fnName, browser, handler, injectFn, payload = {}, boundKey = '__bunkerHookBound' }) => {
+
+    const attach = async targetPage => {
+        if (!targetPage || targetPage[boundKey]) return
+        targetPage[boundKey] = true
+        try {
+            await targetPage.exposeFunction(fnName, (...args) => handler(targetPage, ...args))
+            await targetPage.evaluateOnNewDocument(installBunkerToast)
+            await targetPage.evaluateOnNewDocument(injectFn, payload)
+            await targetPage.evaluate(installBunkerToast).catch(() => { })
+            await targetPage.evaluate(injectFn, payload).catch(() => { })
+        } catch { }
+    }
+
+    const pages = await browser.pages()
+    const page = pages.length > 0 ? pages[0] : await browser.newPage()
+    await Promise.all(pages.map(attach))
+    if (pages.length === 0) await attach(page)
+
+    if (url && page.url() === 'about:blank') {
+        await page.goto(url)
+    }
+
+    if (!browser[boundKey]) {
+        browser[boundKey] = true
+        browser.on('targetcreated', async target => {
+            if (target.type() === 'page') {
+                const newPage = await target.page().catch(() => null)
+                if (newPage) attach(newPage)
+            }
+        })
+    }
+
+    return page
+}
+
 module.exports = {
     toSafeId,
     cropSlice,
@@ -272,6 +329,7 @@ module.exports = {
     killZombiePort,
     launchPuppeteer,
     readModuleFiles,
+    bindBrowserHook,
     getExistingMenus,
     startStaticServer,
     getJsonFingerprint,

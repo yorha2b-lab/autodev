@@ -8,7 +8,7 @@ module.exports = ({ yorha, dialog, logistics }) => {
 
     const { pod042 } = yorha
     const relayServerPort = 15342
-    const { isHttpURL, getConfig, scanHtmlFiles, launchPuppeteer, startStaticServer, derivePageNameFromUrl } = logistics.supporter
+    const { isHttpURL, getConfig, scanHtmlFiles, launchPuppeteer, bindBrowserHook, startStaticServer, derivePageNameFromUrl } = logistics.supporter
 
     const { remains } = getConfig()
     const missionDir = path.join(process.cwd(), 'bunker', 'mission')
@@ -78,68 +78,33 @@ module.exports = ({ yorha, dialog, logistics }) => {
         }
     }
 
-    const injectContextMenu = ({ capturedToast }) => {
-        if (window.__hasScoutListener__) return
-        window.__hasScoutListener__ = true
-        window.addEventListener('contextmenu', (e) => {
-            e.preventDefault()
-            if (window.nodeTakeScreenshot) {
-                window.nodeTakeScreenshot()
-            }
-            const toast = document.createElement('div')
-            toast.innerText = capturedToast
-            toast.style.cssText = `
-                            position: fixed; top: 20px; right: 20px; z-index: 999999;
-                            background: rgba(0, 0, 0, 0.85); color: #00ffcc;
-                            border: 1px solid #00ffcc; padding: 12px 24px;
-                            font-size: 15px; font-family: monospace; border-radius: 4px;
-                            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
-                            pointer-events: none; transition: opacity 0.4s ease;
-                        `
-            document.body.appendChild(toast)
-            setTimeout(() => {
-                toast.style.opacity = '0'
-                setTimeout(() => toast.remove(), 400)
-            }, 1200)
-        })
-    }
-
-    const attachPage = async targetPage => {
-        if (!targetPage || targetPage.__bunkerAttached) return
-        targetPage.__bunkerAttached = true
-        try {
-            await targetPage.exposeFunction('nodeTakeScreenshot', async () => {
+    const onlineInvestigation = async () => {
+        pod042.report(dialog.pod042.startScout, 'green')
+        scoutBrowser = await launchPuppeteer(sessionDir, scoutBrowser)
+        await bindBrowserHook({
+            url: remains,
+            browser: scoutBrowser,
+            fnName: 'nodeTakeScreenshot',
+            boundKey: '__bunkerScoutBound',
+            payload: { capturedToast: dialog.pod042.capturedToast },
+            handler: async targetPage => {
                 fs.mkdirSync(missionDir, { recursive: true })
                 const currentUrl = await targetPage.url()
                 const pageName = derivePageNameFromUrl(currentUrl)
                 const savePath = path.join(missionDir, `${pageName}.png`)
                 await targetPage.screenshot({ path: savePath, fullPage: true })
                 pod042.report(dialog.pod042.capturedPage(pageName), 'green')
-            })
-            const payload = { capturedToast: dialog.pod042.capturedToast }
-            await targetPage.evaluateOnNewDocument(injectContextMenu, payload)
-            await targetPage.evaluate(injectContextMenu, payload).catch(() => { })
-        } catch (error) { }
-    }
-
-    const onlineInvestigation = async () => {
-        pod042.report(dialog.pod042.startScout, 'green')
-        scoutBrowser = await launchPuppeteer(sessionDir, scoutBrowser)
-        const pages = await scoutBrowser.pages()
-        const page = pages.length > 0 ? pages[0] : await scoutBrowser.newPage()
-        await Promise.all(pages.map(attachPage))
-        if (pages.length === 0) await attachPage(page)
-
-        if (page.url() === 'about:blank') await page.goto(remains)
-        if (!scoutBrowser.__bunkerScoutBound) {
-            scoutBrowser.__bunkerScoutBound = true
-            scoutBrowser.on('targetcreated', async target => {
-                if (target.type() === 'page') {
-                    const newPage = await target.page().catch(() => null)
-                    if (newPage) attachPage(newPage)
-                }
-            })
-        }
+            },
+            injectFn: ({ capturedToast }) => {
+                if (window.__hasBunkerListener__) return
+                window.__hasBunkerListener__ = true
+                window.addEventListener('contextmenu', e => {
+                    e.preventDefault()
+                    window.nodeTakeScreenshot?.()
+                    window.__bunkerToast?.(capturedToast, '#00ffcc')
+                })
+            },
+        })
         pod042.report(dialog.pod042.scoutReady, 'green')
     }
 
