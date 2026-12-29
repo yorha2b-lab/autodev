@@ -10,6 +10,11 @@ export const finishChange = ({ formItems, formattedValues }) => {
         const val = result[key]
         const isDateType = formItems.find(item => item.name === key)?.type?.includes('date')
         if (isDateType && val) {
+            if (isDateType && !val && key.includes(',')) {
+                result[startKey] = undefined
+                result[endKey] = undefined
+                delete result[key]
+            }
             if (Array.isArray(val) && val.length > 0) {
                 const [startKey, endKey] = key.split(',')
                 result[startKey] = val[0].startOf('day').valueOf()
