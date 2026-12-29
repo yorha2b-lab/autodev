@@ -59,7 +59,7 @@ def assemble_readme():
 ### 零宣传前端脚手架仓库的随机热力学、代数拓扑与赛博玄学演化实证研究
 
 **Pod 042<sup>1*</sup>, YoRHa Bunker Lab<sup>2</sup>, Commander 2B<sup>2</sup>**
-<sup>1</sup>*Automated Telemetry & Signal Processing Division, Bunker* · <sup>2</sup>*yorha2b-lab/autodev*
+<sup>1</sup>*Automated Telemetry & Signal Processing Division, Bunker* · <sup>2</sup>*yorha2b-lab/bunker*
 
 `Journal of Unnecessary Over-Engineering` · **Vol. 16** · **License: AGPL-3.0** · **Sync: {end_d}**
 
@@ -69,7 +69,7 @@ def assemble_readme():
 
 ## Abstract (摘要)
 
-We present a **{n_days}-day longitudinal multi-disciplinary investigation** (`{start_d}` to `{end_d}`) of `yorha2b-lab/autodev` (*Bunker*), a zero-marketing multimodal frontend CRUD scaffolding CLI. Despite minimal web visibility (**{stars} GitHub Stars**, **{forks} Forks**), the repository achieved **{total_clones:,} cumulative Git clones** (mean = `{mean_c}/d`, median = `{med_c}/d`) alongside sustained npm consumption. Combining signal processing, econometrics, stochastic physics, algebraic topology, and classical Chinese divination across **16 analytical modules** ({vip_ratio:.1f} temples per star), we uncover: (1) strict workweek circadian resonance (**{wk_ratio:.2f}×** weekday-to-weekend lift, Mann–Whitney $p = {mw_p}$), (2) natural organic conformity under Benford's Law ($\\chi^2 = {b_chi2}$, $p = {b_p}$, $\\text{{MAD}} = {b_mad}$), (3) complete decoupling between web views and terminal clones (Spearman $\\rho = {sp_rho}$, $p = {sp_p}$), and (4) high temporal sustainability ($H = {ent}\\text{{ bits}}$, Gini $= {gini}$), projecting milestone arrival at **{eta_10k}**.
+We present a **{n_days}-day longitudinal multi-disciplinary investigation** (`{start_d}` to `{end_d}`) of `yorha2b-lab/bunker` (*Bunker*), a zero-marketing multimodal frontend CRUD scaffolding CLI. Despite minimal web visibility (**{stars} GitHub Stars**, **{forks} Forks**), the repository achieved **{total_clones:,} cumulative Git clones** (mean = `{mean_c}/d`, median = `{med_c}/d`) alongside sustained npm consumption. Combining signal processing, econometrics, stochastic physics, algebraic topology, and classical Chinese divination across **16 analytical modules** ({vip_ratio:.1f} temples per star), we uncover: (1) strict workweek circadian resonance (**{wk_ratio:.2f}×** weekday-to-weekend lift, Mann–Whitney $p = {mw_p}$), (2) natural organic conformity under Benford's Law ($\\chi^2 = {b_chi2}$, $p = {b_p}$, $\\text{{MAD}} = {b_mad}$), (3) complete decoupling between web views and terminal clones (Spearman $\\rho = {sp_rho}$, $p = {sp_p}$), and (4) high temporal sustainability ($H = {ent}\\text{{ bits}}$, Gini $= {gini}$), projecting milestone arrival at **{eta_10k}**.
 
 **Keywords:** `Agentic Workflow` · `Stochastic Thermodynamics` · `Algebraic Topology` · `Random Matrix Theory` · `Cyber I Ching` · `Zero-Marketing Growth`
 
@@ -199,7 +199,7 @@ Time series are transformed into computer-vision tensors, optimal transport metr
 
 ## 8. Conclusion & Citation
 
-Even under zero active promotion, `yorha2b-lab/autodev` exhibits a stationary, workweek-synchronized, Log-Normal organic usage baseline—proving that developer utility outlives marketing noise.
+Even under zero active promotion, `yorha2b-lab/bunker` exhibits a stationary, workweek-synchronized, Log-Normal organic usage baseline—proving that developer utility outlives marketing noise.
 
 ```bibtex
 @article{{yorha2b2026bunker,
@@ -208,7 +208,7 @@ Even under zero active promotion, `yorha2b-lab/autodev` exhibits a stationary, w
   journal = {{Journal of Unnecessary Over-Engineering}},
   volume  = {{16}},
   year    = {{2026}},
-  note    = {{Repository: https://github.com/yorha2b-lab/autodev}}
+  note    = {{Repository: https://github.com/yorha2b-lab/bunker}}
 }}
 ```
 📡 Physical Seal Timestamp: {cst_now} CST | Glory to Mankind.

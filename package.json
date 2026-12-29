@@ -1,5 +1,5 @@
 {
-  "name": "@yorha2b-lab/autodev",
+  "name": "@yorha2b-lab/bunker",
   "version": "8.2.5",
   "description": "基于 AI 视觉与语义协议的前端 (React+Antd) 代码构筑与旧系统重构引擎",
   "bin": {
@@ -29,12 +29,12 @@
   "type": "commonjs",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yorha2b-lab/autodev.git"
+    "url": "https://github.com/yorha2b-lab/bunker.git"
   },
   "bugs": {
-    "url": "https://github.com/yorha2b-lab/autodev/issues"
+    "url": "https://github.com/yorha2b-lab/bunker/issues"
   },
-  "homepage": "https://github.com/yorha2b-lab/autodev#readme",
+  "homepage": "https://github.com/yorha2b-lab/bunker#readme",
   "dependencies": {
     "ora": "^5.4.1",
     "json5": "^2.2.3",

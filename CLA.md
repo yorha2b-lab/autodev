@@ -1,6 +1,6 @@
-# Contributor License Agreement (CLA) for autodev
+# Contributor License Agreement (CLA) for bunker
 
-Thank you for your interest in contributing to **autodev** ("the Project").
+Thank you for your interest in contributing to **bunker** ("the Project").
 
 In order to protect the Project, its users, and its maintainers, the Project requires a signed Contributor License Agreement ("CLA") before accepting any Pull Requests or code Contributions.
 

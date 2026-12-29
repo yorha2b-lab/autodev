@@ -72,7 +72,7 @@ const terminalCollapse = async (duration = 1500, dialog, result) => {
     return new Promise(async resolve => {
         let stats = {}
         let currentTotal = 0
-        const MIRROR_URL = 'https://cdn.jsdelivr.net/gh/yorha2b-lab/autodev@github-repo-stats/bunker-stats.json'
+        const MIRROR_URL = 'https://cdn.jsdelivr.net/gh/yorha2b-lab/bunker@github-repo-stats/bunker-stats.json'
 
         try {
             if (result.logistics.supporter.getConfig().fetchClone) {

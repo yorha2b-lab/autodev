@@ -1,12 +1,12 @@
-# AutoDev (YoRHa Bunker Engine)
+# Bunker
 
 English | [简体中文](./README.md)
 
 ![Auto CRUD Copilot Banner](https://github.com/user-attachments/assets/32b5d9db-1323-4fce-b016-a28e779cd2dd)
 
-[![NPM Version](https://img.shields.io/npm/v/@yorha2b-lab/autodev.svg?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@yorha2b-lab/autodev)
-[![GitHub Stars](https://img.shields.io/github/stars/yorha2b-lab/autodev.svg?style=flat-square&logo=github&logoColor=white)](https://github.com/yorha2b-lab/autodev/stargazers)
-[![License](https://img.shields.io/npm/l/@yorha2b-lab/autodev.svg?style=flat-square&logo=gnu&logoColor=white)](https://github.com/yorha2b-lab/autodev/blob/main/LICENSE)
+[![NPM Version](https://img.shields.io/npm/v/@yorha2b-lab/bunker.svg?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@yorha2b-lab/bunker)
+[![GitHub Stars](https://img.shields.io/github/stars/yorha2b-lab/bunker.svg?style=flat-square&logo=github&logoColor=white)](https://github.com/yorha2b-lab/bunker/stargazers)
+[![License](https://img.shields.io/npm/l/@yorha2b-lab/bunker.svg?style=flat-square&logo=gnu&logoColor=white)](https://github.com/yorha2b-lab/bunker/blob/main/LICENSE)
 
 AI Vision and Semantic Protocol-based Frontend (React + Ant Design) Code Construction and Legacy System Refactoring Engine 🚀
 
@@ -14,7 +14,7 @@ AI Vision and Semantic Protocol-based Frontend (React + Ant Design) Code Constru
 
 ## 🌟 v7.0 Bunker Architecture Upgrade
 
-In v7.0, AutoDev evolves into a **Mission-Driven modular bunker architecture**.
+In v7.0, Bunker evolves into a **Mission-Driven modular bunker architecture**.
 
 All tasks are unified as `Mission` objects and routed through **Headquarters**. The **Commander** analyzes mission requirements, identifies the capabilities needed, selects the most suitable Unit, and dispatches it for execution.
 
@@ -40,7 +40,7 @@ Units are no longer bound to fixed input directories. Instead, each Unit declare
 ### Installation
 
 ```bash
-npm install -g @yorha2b-lab/autodev
+npm install -g @yorha2b-lab/bunker
 ```
 
 ### Environment Configuration & Initialization
@@ -159,7 +159,7 @@ Special thanks to the following open-source projects for powering the Bunker eng
 
 ## 📞 Contact
 
-If you have questions or suggestions, please submit an [Issue](https://github.com/yorha2b-lab/autodev/issues).
+If you have questions or suggestions, please submit an [Issue](https://github.com/yorha2b-lab/bunker/issues).
 
 ## 🛠️ FAQ
 
@@ -173,7 +173,7 @@ A: Set `hbsDir` to point to your custom Handlebars templates directory to build 
 
 ## ⚖️ Disclaimer
 
-AutoDev is a **fan-made, non-commercial, open-source tool**.
+Bunker is a **fan-made, non-commercial, open-source tool**.
 
 - The themes, names (YoRHa, 2B, 9S, Pod042, etc.), and catchphrases included in this project are inspired by **NieR:Automata**, which is a trademark and copyright of **Square Enix Co., Ltd. / PlatinumGames Inc.**
 - This project is not affiliated with, endorsed by, or representative of Square Enix in any way.

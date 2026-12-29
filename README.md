@@ -1,12 +1,12 @@
-# AutoDev (YoRHa Bunker Engine)
+# Bunker
 
 [English](./README_EN.md) | 简体中文
 
 ![Auto CRUD Copilot Banner](https://github.com/user-attachments/assets/32b5d9db-1323-4fce-b016-a28e779cd2dd)
 
-[![NPM Version](https://img.shields.io/npm/v/@yorha2b-lab/autodev.svg?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@yorha2b-lab/autodev)
-[![GitHub Stars](https://img.shields.io/github/stars/yorha2b-lab/autodev.svg?style=flat-square&logo=github&logoColor=white)](https://github.com/yorha2b-lab/autodev/stargazers)
-[![License](https://img.shields.io/npm/l/@yorha2b-lab/autodev.svg?style=flat-square&logo=gnu&logoColor=white)](https://github.com/yorha2b-lab/autodev/blob/main/LICENSE)
+[![NPM Version](https://img.shields.io/npm/v/@yorha2b-lab/bunker.svg?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@yorha2b-lab/bunker)
+[![GitHub Stars](https://img.shields.io/github/stars/yorha2b-lab/bunker.svg?style=flat-square&logo=github&logoColor=white)](https://github.com/yorha2b-lab/bunker/stargazers)
+[![License](https://img.shields.io/npm/l/@yorha2b-lab/bunker.svg?style=flat-square&logo=gnu&logoColor=white)](https://github.com/yorha2b-lab/bunker/blob/main/LICENSE)
 
 基于 AI 视觉与语义协议的前端（React + Ant Design）代码构筑与旧系统重构引擎 🚀
 
@@ -14,7 +14,7 @@
 
 ## 🌟 v7.0 地堡架构升级
 
-在 v7.0 时代，AutoDev 进一步升级为 **Mission-Driven 的模块化地堡架构**。
+在 v7.0 时代，Bunker 进一步升级为 **Mission-Driven 的模块化地堡架构**。
 
 所有任务统一进入 `Mission`，由 **Headquarters** 中的 **Commander** 识别任务需求、匹配最合适的 Unit，并交由 Dispatcher 调度执行。
 
@@ -40,7 +40,7 @@ Unit 不再绑定固定输入目录，而是通过声明自身的 `capabilities`
 ### 安装
 
 ```bash
-npm install -g @yorha2b-lab/autodev
+npm install -g @yorha2b-lab/bunker
 ```
 
 ### 环境配置与初始化
@@ -159,7 +159,7 @@ module.exports = {
 
 ## 📞 联系方式
 
-如有问题或建议，欢迎提交 [Issue](https://github.com/yorha2b-lab/autodev/issues)。
+如有问题或建议，欢迎提交 [Issue](https://github.com/yorha2b-lab/bunker/issues)。
 
 ## 🛠️ 常见问题 (FAQ)
 
@@ -173,7 +173,7 @@ A: 您可以配置 `hbsDir` 指向您自己的 Handlebars 模板目录，打造�
 
 ## ⚖️ Disclaimer
 
-AutoDev is a **fan-made, non-commercial, open-source tool**.
+Bunker is a **fan-made, non-commercial, open-source tool**.
 
 - The themes, names (YoRHa, 2B, 9S, Pod042, etc.), and catchphrases included in this project are inspired by **NieR:Automata**, which is a trademark and copyright of **Square Enix Co., Ltd. / PlatinumGames Inc.**
 - This project is not affiliated with, endorsed by, or representative of Square Enix in any way.

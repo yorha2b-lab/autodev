@@ -60,8 +60,8 @@ Contributors retain copyright in their original contributions; this does not con
 
 1. 克隆仓库
 ```bash
-git clone https://github.com/yorha2b-lab/autodev.git
-cd autodev
+git clone https://github.com/yorha2b-lab/bunker.git
+cd bunker
 ```
 
 2. 安装依赖
