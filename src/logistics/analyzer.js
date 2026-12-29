@@ -214,6 +214,8 @@ module.exports = {
     unwrapWrapper,
     isQuerySignal,
     getLocalScore,
+    resolveSchema,
+    flattenSchema,
     getDefinitions,
     findMatchedPath,
     unwrapSchemaRef,
