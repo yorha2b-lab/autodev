@@ -25,6 +25,7 @@ module.exports = ({ yorha, dialog, logistics, headquarters }) => {
 
     const erupt = async () => {
         proxy.on('proxyRes', function (proxyRes, req, res) {
+            if (!proxyRes.headers['content-type']?.toLowerCase().includes('json')) return
             let body = []
             proxyRes.on('data', chunk => body.push(chunk))
             proxyRes.on('end', async () => {
