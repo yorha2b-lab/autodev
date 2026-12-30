@@ -15,6 +15,6 @@
   "benford_mad": 0.0123,
   "spearman_rho": 0.04,
   "spearman_p": 0.556,
-  "eta_10k": "2027-01-20 (+23d to 10,000)",
+  "eta_milestone": "2027-01-20 (+23d to 10,000)",
   "temples_count": 16
 }
