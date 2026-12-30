@@ -3,11 +3,11 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-from scipy.signal import periodogram
-from scipy.stats import mannwhitneyu, theilslopes, kendalltau
 from sklearn.cluster import DBSCAN
+from scipy.signal import periodogram
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
+from scipy.stats import mannwhitneyu, theilslopes, kendalltau
 
 
 def compute_hurst(ts):
@@ -211,7 +211,8 @@ def execute_chronos_quantum():
              lw=2.5, label=f'Lorenz (Gini={gini:.3f})')
     ax3.fill_between(cum_days, cum_share, cum_days,
                      color='#f18f01', alpha=0.18)
-    ax3.scatter([90], [100 - top10_share], color='yellow', s=65, zorder=5)
+    ax3.scatter([(1 - top10_n / n_days) * 100],
+                [100 - top10_share], color='yellow', s=65, zorder=5)
 
     hud3 = (
         f"Gini Coefficient: {gini:.3f}\n"

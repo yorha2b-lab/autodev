@@ -1,26 +1,19 @@
-from sklearn.preprocessing import StandardScaler
-from sklearn.manifold import TSNE
-from sklearn.cluster import KMeans
-from scipy.spatial.distance import cdist
-from scipy.spatial import Voronoi
-from scipy.signal import butter, sosfiltfilt, hilbert
-from scipy.linalg import solve_toeplitz
-import pandas as pd
+import os
 import numpy as np
-from matplotlib.patches import Wedge
-import matplotlib.font_manager as fm
+import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-import os
-
-import matplotlib
-matplotlib.use('Agg')
-
-
-OUTPUT_IMAGE = 'plots/bunker_solar_silicon.png'
+from scipy.spatial import Voronoi
+from sklearn.manifold import TSNE
+from sklearn.cluster import KMeans
+import matplotlib.font_manager as fm
+from scipy.linalg import solve_toeplitz
+from scipy.spatial.distance import cdist
+from sklearn.preprocessing import StandardScaler
+from scipy.signal import butter, sosfiltfilt, hilbert
 
 plt.style.use('dark_background')
-
+OUTPUT_IMAGE = 'plots/bunker_solar_silicon.png'
 
 def setup_cjk_font():
     preferred = [
@@ -376,16 +369,9 @@ def plot_tsne_voronoi(ax, dates, y):
               cmap='viridis', alpha=0.20, aspect='auto')
 
     # 画 Voronoi 领土边界线
-    vor = Voronoi(centers)
-    for p_idx in vor.ridge_points:
-        p1, p2 = centers[p_idx[0]], centers[p_idx[1]]
-        mid = 0.5 * (p1 + p2)
-        direction = np.array([-(p2[1] - p1[1]), p2[0] - p1[0]])
-        direction /= max(float(np.linalg.norm(direction)), 1e-9)
-        far = max(x_max - x_min, y_max - y_min) * 2.0
-        ax.plot([mid[0] - far * direction[0], mid[0] + far * direction[0]],
-                [mid[1] - far * direction[1], mid[1] + far * direction[1]],
-                color='#00f5d4', ls='--', lw=1.2, alpha=0.65)
+    for k in range(4):
+        ax.contour(gx, gy, (region_grid == k).astype(float), levels=[0.5],
+                   colors='#00f5d4', linestyles='--', linewidths=0.9, alpha=0.6)
 
     cluster_colors = ['#00bbf9', '#39ff14', '#ffbe0b', '#ff006e']
     for k in range(4):

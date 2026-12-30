@@ -1,58 +1,66 @@
-name: Bunker Sovereign Intelligence (v9.0)
+name: Bunker Sovereign Intelligence (v9.1)
 
 on:
   schedule:
     - cron: '45 19 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: bunker-stats
+  cancel-in-progress: false
+
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
   REPO: ${{ github.repository }}
+  MPLBACKEND: Agg
 
 jobs:
   bunker-operation:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      # 💡 步骤 1：先拉取 main 分支，确保我们拿到了所有的 Python 脚本
+      # 💡 步骤 1：拉取 main 分支脚本
       - name: Checkout Scripts (Main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
-          path: scripts_repo # 把 main 放到这个子目录
+          ref: main
+          path: scripts_repo
 
-      # 💡 步骤 2：拉取数据分支，这是我们要工作的地方
+      # 💡 步骤 2：拉取数据分支
       - name: Checkout Data (Stats)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: github-repo-stats
-          path: data_repo # 把数据分支放到这个子目录
+          path: data_repo
 
       - name: Setup Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.10'
+          python-version: '3.12'
+
+      - name: Cache pip packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/pip
+          key: pip-py312-${{ runner.os }}-bunker-v1
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          # 确认 monograph_engine.py 不用 scikit-learn 的话可以删掉它
           pip install matplotlib pandas seaborn scipy numpy requests scikit-learn
 
-      # 💡 步骤 3：运行脚本，注意现在的相对路径！
-      # 我们在当前根目录运行，调用 scripts_repo 里的脚本，去处理 data_repo 里的数据
       - name: '🛰️ Step 1: Data Collection'
-        run: |
-          cd data_repo
-          python ../scripts_repo/.github/scripts/collect/traffic.py
+        working-directory: data_repo
+        env:
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: python ../scripts_repo/.github/scripts/collect/traffic.py
 
       - name: '🧠 Step 2: Intelligence Analysis'
-        run: |
-          cd data_repo
-          python ../scripts_repo/.github/scripts/monograph_engine.py
+        working-directory: data_repo
+        run: python ../scripts_repo/.github/scripts/monograph_engine.py
 
       - name: '💾 Step 3: Deployment & Sealing'
-        run: |
-          cd data_repo
-          # 物理封存至 README
-          python ../scripts_repo/.github/scripts/deploy/publish.py
+        working-directory: data_repo
+        run: python ../scripts_repo/.github/scripts/deploy/publish.py

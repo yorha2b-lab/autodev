@@ -17,7 +17,7 @@ def robust_mad_zscore(series):
     """基于中位数绝对偏差 (MAD) 的鲁棒 Z-Score，专治长尾极端脉冲"""
     med = np.median(series)
     mad = np.median(np.abs(series - med))
-    return 0.6745 * (series - med) / max(mad, 1e-6)
+    return 0.6745 * (series - med) / max(mad, 0.1)
 
 
 def shannon_entropy(series):

@@ -49,7 +49,7 @@ def main():
     dna_head = build_dna_head(y)
 
     # 10,000 里程碑进度条
-    target = 10000
+    target = ((total_clones // 5000) + 1) * 5000
     pct = min(100.0, total_clones / float(target) * 100.0)
     remaining = max(0, target - total_clones)
     bar_w = 516.0 * (pct / 100.0)

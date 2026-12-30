@@ -1,20 +1,14 @@
-from sklearn.neighbors import NearestNeighbors
-from scipy.linalg import eigh_tridiagonal
-from scipy.stats import gaussian_kde, genpareto
-import pandas as pd
-import numpy as np
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
 import os
-from collections import deque
-
-import matplotlib
-matplotlib.use('Agg')
-
-
-OUTPUT_IMAGE = 'plots/bunker_quantum_metaphysics.png'
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+from scipy.linalg import eigh_tridiagonal
+from sklearn.neighbors import NearestNeighbors
+from scipy.stats import gaussian_kde, genpareto
 
 plt.style.use('dark_background')
+OUTPUT_IMAGE = 'plots/bunker_quantum_metaphysics.png'
 
 
 def load_bunker_data():

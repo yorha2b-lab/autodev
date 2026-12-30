@@ -1,21 +1,15 @@
-from sklearn.preprocessing import StandardScaler
-from sklearn.decomposition import PCA
-from scipy.stats import gamma as gamma_dist
+import os
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
 from scipy.signal import coherence
 from scipy.optimize import minimize
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import os
-import warnings
-
-import matplotlib
-matplotlib.use('Agg')
-
-
-OUTPUT_IMAGE = 'plots/bunker_imperial_pantheon.png'
+from sklearn.decomposition import PCA
+from scipy.stats import gamma as gamma_dist
+from sklearn.preprocessing import StandardScaler
 
 plt.style.use('dark_background')
+OUTPUT_IMAGE = 'plots/bunker_imperial_pantheon.png'
 
 
 def load_bunker_data():

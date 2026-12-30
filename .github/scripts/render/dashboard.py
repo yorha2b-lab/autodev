@@ -4,8 +4,8 @@ import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-from matplotlib.ticker import FuncFormatter
 from scipy.signal import find_peaks
+from matplotlib.ticker import FuncFormatter
 from scipy.stats import gaussian_kde, spearmanr
 
 
@@ -16,7 +16,7 @@ def sigmoid(x):
 def robust_mad_zscore(series):
     med = np.median(series)
     mad = np.median(np.abs(series - med))
-    return 0.6745 * (series - med) / max(mad, 1e-6)
+    return 0.6745 * (series - med) / max(mad, 0.1)
 
 
 def load_clean(path, col_name):
@@ -91,7 +91,7 @@ def peak_recon(df_all):
                   color='#e74c3c', linewidth=1.2, label='Unique Visitors')
     axA_twin.fill_between(df['date'], df['Views_Uniques'],
                           alpha=0.15, color='#e74c3c')
-    axA_twin.set_ylim(bottom=0, top=max(1, df['Views_Uniques'].max() * 1.25))
+    axA_twin.set_ylim(bottom=0, top=max(5, df['Views_Uniques'].max() * 1.25))
 
     axA.set_ylabel('Clones (Symlog)', color='#3498db', fontsize=12)
     axA_twin.set_ylabel('Unique Visitors', color='#e74c3c', fontsize=12)

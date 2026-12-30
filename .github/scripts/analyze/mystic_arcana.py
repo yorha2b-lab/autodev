@@ -371,14 +371,16 @@ def draw_almanac_panel(ax, df):
                ) if len(recent14) > 1 else 0.0
     retro_pct = int(np.clip(cv * 45.0, 5, 95))
     ratio_boost = np.clip((recent7.mean() / max(hist_med, 1.0)) * 35.0, 15, 50)
-    fortune = int(np.clip(45 + ratio_boost - retro_pct * 0.25, 52, 99))
+    fortune = int(np.clip(45 + ratio_boost - retro_pct * 0.25, 0, 100))
 
     if fortune >= 85:
         lot_rank, lot_col = '上上签 · 大吉', '#f1c40f'
     elif fortune >= 72:
         lot_rank, lot_col = '上吉签 · 顺遂', '#00ffcc'
-    else:
+    elif fortune >= 58:
         lot_rank, lot_col = '中吉签 · 稳进', '#3498db'
+    else:
+        lot_rank, lot_col = '中平签 · 宜摸鱼', '#9b59b6'
 
     # --- 动态【宜】【忌】生成器（按真实指标条件触发 + 当日哈希微调）---
     rng = np.random.default_rng(int(last_dt.strftime('%Y%m%d')) + last_clones)
@@ -436,11 +438,14 @@ def draw_almanac_panel(ax, df):
             fontsize=10.2, fontweight='bold')
     ax.plot([0.9, 9.1], [5.05, 5.05], color='#333', lw=1.2)
 
+    target = ((int(total_clones) // 5000) + 1) * 5000
+    milestone_pct = int(np.clip(total_clones / target * 100, 0, 100))
+
     bars = [
         ('代码运 (近期活力)', int(np.clip(recent7.mean() /
          max(hist_med, 1.0) * 65, 25, 98)), '#00ffcc'),
         ('护盾值 (抗噪稳态)', int(np.clip(100 - retro_pct * 0.7, 30, 96)), '#33cc33'),
-        ('破万势 (进度冲刺)', int(np.clip(total_clones / 10000.0 * 100, 10, 99)), '#f1c40f'),
+        (f'破{target // 1000}K势 (里程碑)', milestone_pct, '#f1c40f'),
         ('水逆值 (波动风险)', retro_pct, '#ff00ff'),
     ]
 
@@ -487,7 +492,6 @@ def execute_mystic_arcana():
     df = df.set_index('date').reindex(full_idx, fill_value=0)
     df = df.rename_axis('date').reset_index()
 
-    plt.style.use('dark_background')
     plt.style.use('dark_background')
     plt.rcParams['font.sans-serif'] = [
         'Noto Sans CJK SC', 'Noto Sans CJK JP',

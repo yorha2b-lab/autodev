@@ -1,16 +1,13 @@
-from scipy.io import wavfile
-from scipy.stats import wasserstein_distance, rankdata
-from scipy.interpolate import CubicSpline
-from scipy.signal import hilbert, argrelextrema, spectrogram
-import pandas as pd
-import numpy as np
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
 import os
 import zlib
-
-import matplotlib
-matplotlib.use('Agg')
+import numpy as np
+import pandas as pd
+from scipy.io import wavfile
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+from scipy.interpolate import CubicSpline
+from scipy.stats import rankdata, wasserstein_distance
+from scipy.signal import hilbert, spectrogram, argrelextrema
 
 
 OUTPUT_IMAGE = 'plots/bunker_apotheosis.png'

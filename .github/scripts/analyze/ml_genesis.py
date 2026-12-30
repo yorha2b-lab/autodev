@@ -1,25 +1,21 @@
-from sklearn.preprocessing import StandardScaler
-from sklearn.inspection import permutation_importance
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.gaussian_process.kernels import RBF, ExpSineSquared, WhiteKernel, ConstantKernel as C
-from sklearn.gaussian_process import GaussianProcessRegressor
-from scipy.spatial.distance import pdist
-from scipy.cluster.hierarchy import linkage, dendrogram, cophenet, set_link_color_palette
-from scipy.stats import rankdata, lognorm, gamma, weibull_min, lomax, kstest
-import pandas as pd
-import numpy as np
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
 import os
 import warnings
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+from scipy.spatial.distance import pdist
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.inspection import permutation_importance
+from sklearn.gaussian_process import GaussianProcessRegressor
+from scipy.stats import rankdata, lognorm, gamma, weibull_min, lomax, kstest
+from scipy.cluster.hierarchy import linkage, dendrogram, cophenet, set_link_color_palette
+from sklearn.gaussian_process.kernels import RBF, ExpSineSquared, WhiteKernel, ConstantKernel as C
 
-import matplotlib
-matplotlib.use('Agg')
-
-
-OUTPUT_IMAGE = 'plots/bunker_astral_genesis.png'
 
 plt.style.use('dark_background')
+OUTPUT_IMAGE = 'plots/bunker_astral_genesis.png'
 
 
 def load_bunker_data():
@@ -299,8 +295,8 @@ def plot_weekly_dendrogram(ax, df):
             rep,
             float(np.mean(v_log)),
         ])
-        iso_w = p.start_time.isocalendar().week
-        labels.append(f'W{iso_w:02d}')
+        iso = p.start_time.isocalendar()
+        labels.append(f'{iso.year % 100:02d}W{iso.week:02d}')
 
     X_w = StandardScaler().fit_transform(np.array(rows))
     Z = linkage(X_w, method='ward')

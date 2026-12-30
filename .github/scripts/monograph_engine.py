@@ -3,11 +3,10 @@ import sys
 import json
 import time
 import subprocess
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import numpy as np
 import pandas as pd
 from scipy.stats import chisquare, mannwhitneyu, spearmanr
-
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 SCRIPTS_ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -51,7 +50,7 @@ def compute_paper_metrics():
         'mean_clones': 0.0, 'median_clones': 0.0, 'peak_val': 0, 'peak_date': 'N/A',
         'entropy_bits': 0.0, 'gini': 0.0, 'wk_ratio': 1.0, 'mw_p': 1.0,
         'benford_chi2': 0.0, 'benford_p': 1.0, 'benford_mad': 0.0,
-        'spearman_rho': 0.0, 'spearman_p': 1.0, 'eta_10k': 'TBD',
+        'spearman_rho': 0.0, 'spearman_p': 1.0, 'eta_milestone': 'TBD',
         'temples_count': len(TASKS),
     }
     c_path = 'ghrs-data/clones_ledger.csv'
@@ -148,9 +147,9 @@ def compute_paper_metrics():
     hit = np.where(p50 >= target)[0]
     if len(hit) > 0:
         eta_d = df['date'].iloc[-1] + pd.Timedelta(days=int(hit[0]) + 1)
-        metrics['eta_10k'] = f"{eta_d.strftime('%Y-%m-%d')} (+{int(hit[0]) + 1}d to {int(target):,})"
+        metrics['eta_milestone'] = f"{eta_d.strftime('%Y-%m-%d')} (+{int(hit[0]) + 1}d to {int(target):,})"
     else:
-        metrics['eta_10k'] = f">{horizon}d"
+        metrics['eta_milestone'] = f">{horizon}d"
 
     return metrics
 

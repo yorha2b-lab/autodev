@@ -331,7 +331,7 @@ def execute_omega_physics():
 
         top_idx = np.argsort(-pers)[:2]
         for ti in top_idx:
-            raw_val = int(np.expm1(births[ti]))
+            raw_val = int(round(np.expm1(births[ti])))
             ax4.annotate(
                 f"Peak {raw_val} (L={pers[ti]:.2f})",
                 xy=(births[ti], deaths[ti]),

@@ -1,17 +1,12 @@
-from scipy.stats import rankdata, kendalltau
-import pandas as pd
-import numpy as np
-import matplotlib.font_manager as fm
-import matplotlib.pyplot as plt
 import os
-
-import matplotlib
-matplotlib.use('Agg')
-
-
-OUTPUT_IMAGE = 'plots/bunker_deep_codex.png'
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.font_manager as fm
+from scipy.stats import rankdata, kendalltau
 
 plt.style.use('dark_background')
+OUTPUT_IMAGE = 'plots/bunker_deep_codex.png'
 
 
 def setup_cjk_font():

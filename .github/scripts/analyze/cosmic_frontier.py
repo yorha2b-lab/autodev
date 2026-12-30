@@ -1,18 +1,14 @@
-from scipy.sparse import csgraph
-from scipy.optimize import minimize
-from scipy.stats import gaussian_kde, t as student_t
-import pandas as pd
-import numpy as np
-from matplotlib.collections import LineCollection
-import matplotlib.dates as mdates
-import matplotlib.pyplot as plt
 import os
 import math
+import numpy as np
+import pandas as pd
 from collections import deque
-
-import matplotlib
-matplotlib.use('Agg')
-
+import matplotlib.pyplot as plt
+from scipy.sparse import csgraph
+import matplotlib.dates as mdates
+from scipy.optimize import minimize
+from matplotlib.collections import LineCollection
+from scipy.stats import gaussian_kde, t as student_t
 
 OUTPUT_IMAGE = 'plots/bunker_cosmic_frontier.png'
 

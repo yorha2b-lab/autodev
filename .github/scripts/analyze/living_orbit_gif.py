@@ -1,17 +1,11 @@
-import pandas as pd
-import numpy as np
-from matplotlib.animation import FuncAnimation, PillowWriter
-import matplotlib.pyplot as plt
 import os
-
-import matplotlib
-matplotlib.use('Agg')
-
-
-OUTPUT_GIF = 'plots/bunker_living_orbit.gif'
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation, PillowWriter
 
 plt.style.use('dark_background')
-
+OUTPUT_GIF = 'plots/bunker_living_orbit.gif'
 
 def load_bunker_data():
     c_path = 'ghrs-data/clones_ledger.csv'
@@ -53,7 +47,7 @@ def main():
     k_circ = min(14, k_vec)
     top_idx = order[:k_vec]
 
-    n_draw = 64
+    n_draw = 120
     n_hold = 8
     total_frames = n_draw + n_hold
     t_vals = np.linspace(0.0, m_len - 1.0, n_draw)

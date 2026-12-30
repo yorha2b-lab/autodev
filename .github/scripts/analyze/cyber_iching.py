@@ -1,18 +1,13 @@
-from scipy.stats import f_oneway
-import pandas as pd
-import numpy as np
-from matplotlib.patches import Circle, Wedge
-import matplotlib.font_manager as fm
-import matplotlib.pyplot as plt
 import os
-
-import matplotlib
-matplotlib.use('Agg')
-
-
-OUTPUT_IMAGE = 'plots/bunker_cyber_iching.png'
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy.stats import f_oneway
+import matplotlib.font_manager as fm
+from matplotlib.patches import Circle, Wedge
 
 plt.style.use('dark_background')
+OUTPUT_IMAGE = 'plots/bunker_cyber_iching.png'
 
 
 def setup_cjk_font():
@@ -281,17 +276,17 @@ def plot_hexagram_divination(ax, dates, y):
     moving = []
 
     for val in last6_y:
-        if val <= q25:
+        if val < q25:
             si_xiang.append((6, tx('老阴×', 'OldYin×')))
             primary_bits.append(0)
             trans_bits.append(1)
             moving.append(True)
-        elif val <= q50:
+        elif val < q50:
             si_xiang.append((8, tx('少阴', 'YngYin')))
             primary_bits.append(0)
             trans_bits.append(0)
             moving.append(False)
-        elif val <= q75:
+        elif val < q75:
             si_xiang.append((7, tx('少阳', 'YngYang')))
             primary_bits.append(1)
             trans_bits.append(1)
@@ -467,12 +462,16 @@ def plot_wuxing_pentagon(ax, dates, y):
         ax.scatter([coords[i, 0]], [coords[i, 1]], s=sizes[i], color=colors[i],
                    edgecolors='white', lw=1.5, alpha=0.88, zorder=5)
         lbl = names_zh[i] if HAS_CJK else names_en[i]
-        ax.text(coords[i, 0], coords[i, 1] + (0.23 if i in (0, 1, 4) else -0.25),
-                f'{lbl}\n{means[i]:.1f}/d', color=colors[i], fontsize=8.8,
-                fontweight='bold', ha='center', va='center')
+        ax.text(
+            coords[i, 0],
+            coords[i, 1] + (0.36 if i in (0, 1, 4) else -0.37),
+            f'{lbl}\n{means[i]:.1f}/d',
+            color=colors[i], fontsize=8.8, fontweight='bold',
+            ha='center', va='center', zorder=6,
+        )
 
-    ax.set_xlim(-1.55, 1.55)
-    ax.set_ylim(-1.66, 1.50)
+    ax.set_xlim(-1.60, 1.60)
+    ax.set_ylim(-1.74, 1.60)
     ax.set_aspect('equal', adjustable='box')
     ax.axis('off')
     ax.set_title(tx('干支五行生克星阵 (绿生 / 红克)', 'WuXing Five-Element Pentagon (Gen/Overcome)'),
