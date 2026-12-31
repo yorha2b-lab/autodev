@@ -48,7 +48,6 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
-          # 确认 monograph_engine.py 不用 scikit-learn 的话可以删掉它
           pip install matplotlib pandas seaborn scipy numpy requests scikit-learn
 
       - name: '🛰️ Step 1: Data Collection'
